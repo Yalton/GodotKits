@@ -1,0 +1,26 @@
+<Project Sdk="Godot.NET.Sdk/4.6.0">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>InputRemapKitDemo</RootNamespace>
+    <!-- AssemblyName defaults to the .csproj filename ("InputRemapKit.demo"),
+         which project.godot's [dotnet] project/assembly_name must match
+         exactly: Godot's runtime loads the game assembly by that name (else
+         it fails to instantiate ANY script, not just this module's, with a
+         misleading "class could not be found" error), and Godot's own
+         export-release pipeline invokes "dotnet publish (assembly_name).csproj"
+         literally, so the .csproj filename and assembly_name must be the same
+         string. No explicit override needed as long as both stay in sync. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- addons/InputRemapKit is a symlink to ../InputRemapKit. MSBuild's globber
+         (default items and an explicit wildcard alike) refuses to enumerate
+         *into* a symlinked directory on this SDK, regardless of where the link
+         points, so a plain "addons/InputRemapKit/**/*.cs" Include silently
+         resolves to zero files. A literal (non-wildcard) Include does resolve
+         through the symlink fine, so list the module's source files explicitly
+         at their symlinked path. -->
+    <Compile Include="addons/InputRemapKit/InputRemapManager.cs" />
+    <Compile Include="addons/InputRemapKit/Log.cs" />
+  </ItemGroup>
+</Project>
