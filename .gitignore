@@ -1,0 +1,15 @@
+# Each module folder is its own git repo and carries its own history.
+# The meta-repo tracks only library-level material.
+/*/
+
+# ...except demo projects and docs, which are library-level.
+!/*.demo/
+!/docs/
+
+# Godot / C# build artifacts inside demo projects.
+.godot/
+.mono/
+bin/
+obj/
+*.user
+export_presets.cfg
