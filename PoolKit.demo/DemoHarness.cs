@@ -43,6 +43,15 @@ public partial class DemoHarness : Node
         Check("Release calls Reset via the IPoolable interface",
             first is PooledThing pt && pt.ResetCount == 1);
 
+        // Double-release guard: releasing an already-idle node again must not push
+        // it onto the idle stack twice, or two callers could Acquire() the same node.
+        pool.Release(first);
+        var dup1 = pool.Acquire();
+        var dup2 = pool.Acquire();
+        Check("double-releasing a node doesn't hand it to two callers", dup1 != dup2);
+        pool.Release(dup2);
+        pool.Release(dup1);
+
         var reused = pool.Acquire();
         Check("a released node is handed back out again", reused == first);
         pool.Release(reused);

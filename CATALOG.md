@@ -125,6 +125,23 @@ completeness; nobody is proposing to migrate a shelved project.
 
 ---
 
+## Already extracted in Wave 1
+
+Not re-proposed. Seven more modules shipped in `Modules/<Name>Kit/`, joining Wave 0's five.
+Recorded here so a future wave doesn't re-rank rows that are already done.
+
+| Module | Catalog row it fills |
+|---|---|
+| `PerfKit` | Frame-time and performance telemetry |
+| `RpcGuardKit` | Server-authoritative RPC guards and rate limiting |
+| `RngKit` | Deterministic RNG |
+| `PoolKit` | Object pooling |
+| `NetClockKit` | Synchronized network clock, tick and timers |
+| `CrashKit` | Crash handler, freeze watchdog and crash reports |
+| `SmokeKit` | the out-of-band headless smoke-test harness framework (see "Build this first" below) |
+
+---
+
 ## Build this first (out of band): the headless smoke-test harness
 
 **Scheduled outside the Priority ranking, and excluded from the table below.** It scores

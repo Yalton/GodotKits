@@ -451,7 +451,7 @@ godot --headless --path . --import
 timeout 120 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 8/8`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 12/12`, `EXIT=0`.
 
 - [ ] **Step 5: Run the export gate**
 
@@ -616,7 +616,7 @@ godot --headless --path . --import
 timeout 120 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 13/13`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 18/18`, `EXIT=0`.
 
 The clock's `_Process` will run without a multiplayer peer. If it throws or spams errors offline, that is a real portability defect — the module should be inert, not broken, without a peer. Fix it in the module (guard on `Multiplayer.HasMultiplayerPeer()`) and report it.
 
@@ -1173,7 +1173,7 @@ godot --headless --path . --import
 timeout 120 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 13/13`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 22/22`, `EXIT=0`.
 
 - [ ] **Step 5: Run the export gate**
 
@@ -1404,7 +1404,7 @@ godot --headless --path . --import
 timeout 120 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 10/10`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 11/11`, `EXIT=0`. (Grew to 11 in the Wave 1 final fix round, which added a double-release-guard assertion — see F-8 in the fix report.)
 
 - [ ] **Step 5: Run the export gate**
 
@@ -1453,7 +1453,12 @@ Then confirm the zero-dependency promise still holds across the whole library, w
 cd /tmp/claude-1000/-data-fast-Projects-Tech-Games-Godot-Modules/*/scratchpad 2>/dev/null || cd /tmp
 rm -rf zerodep && mkdir -p zerodep/src && cd zerodep
 for m in /data/fast/Projects/Tech/Games/Godot/Modules/*Kit; do
-  cp "$m"/*.cs src/ 2>/dev/null
+  # Each module into its own subdirectory: eight of the twelve modules ship a
+  # Log.cs, so a flat copy silently overwrites seven of them and produces
+  # dozens of spurious CS0103 errors for symbols that "vanished".
+  name=$(basename "$m")
+  mkdir -p "src/$name"
+  cp "$m"/*.cs "src/$name/" 2>/dev/null
 done
 cat > zerodep.csproj <<'EOF'
 <Project Sdk="Godot.NET.Sdk/4.6.0">
