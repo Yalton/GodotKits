@@ -917,7 +917,7 @@ public partial class DemoHarness : Node
 }
 ```
 
-Nine assertions. The `user://performance_log.csv` check is the coupling-cut proof: that literal is Astracide's hardcoded path, and it must not appear anywhere in the merged module.
+Eight assertions. The `user://performance_log.csv` check is the coupling-cut proof: that literal is Astracide's hardcoded path, and it must not appear anywhere in the merged module.
 
 If `DumpReport()`'s output does not contain the literal `1%`, read the real format and assert on whatever token names the statistic — do not change the module's output format to satisfy the test.
 
@@ -990,7 +990,7 @@ godot --headless --path . --import
 timeout 180 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 9/9`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 8/8`, `EXIT=0`.
 
 Headless runs frames as fast as it can, so the captured frame times will be unrealistically small. That is fine — the assertions check that samples accumulate and the statistic is produced, not that the numbers are plausible.
 
@@ -1122,7 +1122,7 @@ public partial class DemoHarness : Node
 }
 ```
 
-Fourteen assertions. `RequireServer`, `RequireKnownSender` and `HasLineOfSight` are deliberately not asserted: the first two need a live multiplayer peer and the third needs a physics space with colliders, neither of which belongs in a smoke demo. Say so in the README rather than faking a peer.
+Thirteen assertions. `RequireServer`, `RequireKnownSender` and `HasLineOfSight` are deliberately not asserted: the first two need a live multiplayer peer and the third needs a physics space with colliders, neither of which belongs in a smoke demo. Say so in the README rather than faking a peer.
 
 - [ ] **Step 2: Run it to verify it fails**
 
@@ -1173,7 +1173,7 @@ godot --headless --path . --import
 timeout 120 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 14/14`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 13/13`, `EXIT=0`.
 
 - [ ] **Step 5: Run the export gate**
 
@@ -1320,7 +1320,7 @@ public partial class DemoHarness : Node
 }
 ```
 
-Eleven assertions. The last one fails if the module still calls `ResourceLoader.Load<PackedScene>("res://Prefabs/Effects/PoolParticle.tscn")` — an unset `[Export]` is null, a hardcoded load is not.
+Ten assertions. The last one fails if the module still calls `ResourceLoader.Load<PackedScene>("res://Prefabs/Effects/PoolParticle.tscn")` — an unset `[Export]` is null, a hardcoded load is not.
 
 On "serves past its budget": read `Acquire()` before trusting that expectation. If the pool deliberately returns null when exhausted, invert the assertion to match the real contract and note it — either behaviour is defensible, but the README must say which.
 
@@ -1404,7 +1404,7 @@ godot --headless --path . --import
 timeout 120 godot --headless --path . -- --smoke; echo "EXIT=$?"
 ```
 
-Expected: `SMOKE-SUMMARY: 11/11`, `EXIT=0`.
+Expected: `SMOKE-SUMMARY: 10/10`, `EXIT=0`.
 
 - [ ] **Step 5: Run the export gate**
 
