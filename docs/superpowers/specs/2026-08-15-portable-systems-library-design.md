@@ -177,7 +177,7 @@ One module at a time. Each cycle is independently shippable.
    parameters.
 3. **Apply the contract** — namespace, `Log.cs`, script-first autoload, README
    including the porting-caveats section.
-4. **Build the demo project** and press F5.
+4. **Build the demo project** and its assertion harness.
 5. **Export smoke-test.**
 6. **`git init` and first commit.**
 
@@ -223,9 +223,18 @@ would lose the two-way fix flow that per-module repos exist to provide.
 
 ## Verification
 
-Two checks per module, both cheap because modules are zero-dependency.
+Two automated checks per module, both cheap because modules are zero-dependency.
 
-1. **F5 on the demo project.** The mechanic works in isolation.
+1. **Headless smoke run of the demo project.** The demo's root node runs a
+   harness that asserts against the module's public API in `_Ready()`, prints
+   `SMOKE-SUMMARY: <passed>/<total>`, and quits with exit 0 only when every
+   assertion passed. The harness quits only when passed `--smoke`, so
+   `godot --headless --path <demo> -- --smoke` is the automated gate while
+   pressing F5 still opens the demo for visual inspection.
+
+   This replaces a manual "press F5 and look at it" check. Making the demo
+   project double as the test is what turns each module's verification into
+   something repeatable rather than something remembered.
 2. **Headless export of the demo project** —
    `godot --headless --export-release`. Systems that work in-editor and break
    on export are the specific failure the source material warns about. Running
