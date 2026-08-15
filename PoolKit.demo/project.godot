@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="PoolKit Demo"
+run/main_scene="res://Demo.tscn"
+config/features=PackedStringArray("4.6", "C#", "Forward Plus")
+
+[autoload]
+
+ObjectPools="*res://addons/PoolKit/ObjectPools.cs"
+
+[dotnet]
+
+project/assembly_name="PoolKit.demo"
