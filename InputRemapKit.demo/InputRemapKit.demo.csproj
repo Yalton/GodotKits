@@ -17,10 +17,12 @@
          (default items and an explicit wildcard alike) refuses to enumerate
          *into* a symlinked directory on this SDK, regardless of where the link
          points, so a plain "addons/InputRemapKit/**/*.cs" Include silently
-         resolves to zero files. A literal (non-wildcard) Include does resolve
-         through the symlink fine, so list the module's source files explicitly
-         at their symlinked path. -->
-    <Compile Include="addons/InputRemapKit/InputRemapManager.cs" />
-    <Compile Include="addons/InputRemapKit/Log.cs" />
+         resolves to zero files. Enumerate the real (non-symlinked) path
+         instead — globs there work fine and auto-pick-up new module files —
+         then rewrite each resulting item's path back onto the symlinked
+         "addons/..." location so it lines up with the res:// path Godot
+         resolves the script at. -->
+    <_InputRemapKitRealFiles Include="../InputRemapKit/**/*.cs" />
+    <Compile Include="@(_InputRemapKitRealFiles->'addons/InputRemapKit/%(RecursiveDir)%(Filename)%(Extension)')" />
   </ItemGroup>
 </Project>
