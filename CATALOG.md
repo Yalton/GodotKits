@@ -128,11 +128,11 @@ completeness; nobody is proposing to migrate a shelved project.
 ## Build this first (out of band): the headless smoke-test harness
 
 **Scheduled outside the Priority ranking, and excluded from the table below.** It scores
-Reuse 1 / Cost 1, which would rank it mid-table — but every other module's verification
-gate depends on it existing, and the design doc's Verification section already specifies
-its exact shape (a demo root that asserts in `_Ready`, prints `SMOKE-SUMMARY: <passed>/<total>`,
-and quits non-zero on failure). Ranking it against the modules it verifies is a category
-error. Build it first, then work the table.
+Reuse 1 / Cost 1, which would rank it mid-table — but a shared harness pattern makes each
+module's verification gate cheaper and more consistent to write, and the design doc's
+Verification section already specifies its exact shape (a demo root that asserts in
+`_Ready`, prints `SMOKE-SUMMARY: <passed>/<total>`, and quits non-zero on failure). Ranking
+it against the modules it verifies is a category error. Build it first, then work the table.
 
 ### Headless smoke-test harness framework
 
@@ -281,10 +281,13 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 >
 > **Overlaps the Storyteller / event director row (rank 15) — they divide as follows.**
 > `IRng.cs` + `SplitMix64Rng.cs` live inside `Shipborn.Sim/Events/` and are cited in both rows.
-> They ship **here**; the storyteller module takes a dependency on this one rather than
-> re-shipping them. That is also the argument against the "too small for a repo" objection: it
-> has a second in-house consumer already, and `IRng` is precisely the seam that consumer needs.
-> Extract this row before that one.
+> They ship **here**, and the storyteller module carries its own duplicate copy rather than
+> depending on this one — the spec's zero-dependency coupling rule forbids a runtime
+> dependency between modules, so duplication is the deliberate trade here, same as every
+> module carrying its own `Log.cs`. That is also the argument against the "too small for a
+> repo" objection: it has a second in-house consumer already, and `IRng` is precisely the seam
+> that consumer needs. Extract this row before that one — it is rank 4 anyway, so the
+> storyteller module's copy can be cut from an already-extracted, already-reviewed source.
 
 ## Steam SDK wrapper (init, lobbies, identity, avatars, rich presence)
 
@@ -418,19 +421,22 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 | **Appears in** | `OlderProjects/UntitledSpaceGame/Shipborn.Sim/Events/` (C#) — 16 files, 1441 ln: `EventOrchestrator.cs` 326, `SimEvent.cs` 252, `SplitMix64Rng.cs` 93, `IncidentScheduler.cs` 86, `WorldSnapshot.cs` 77, `WeightedDailyRoller.cs` 74, `EventDispatcher.cs` 73, `CooldownRoller.cs` 72, `CascadeChainWalker.cs` 67, `AttentionStateDeriver.cs` 64, `IRoller.cs` 57, `ThresholdRoller.cs` 53, `IRng.cs` 47, `PlayerAttentionState.cs` 40, `EventPayload.cs` 35, `EventCategory.cs` 25 — with `Shipborn.Sim.Tests/Events/` (8 xUnit files, 1321 ln)<br>`SomeoneCameBack/scripts/event_director.gd` (GD, 846 ln) |
 | **Reuse** | 2 — independent, and they picked different scheduling strategies for the same job. UntitledSpaceGame composes `IRoller` strategies (per-tick chance behind a cooldown, per-sim-day boundary roll, world-predicate threshold) behind a global spacing counter. SomeoneCameBack draws from a shuffled deck into a discard pile and schedules 1–2 `beat_hours` per in-game day, with per-event `can_fire_*` predicates. Both fire at most one event at a time, both gate on world state before committing, and both solve repetition — one by cooldown, one by discard pile. **Read the judgment note before relying on this 2** |
 | **Best impl** | `UntitledSpaceGame`, decisively. Every file carries an `// ARCH-01: no using Godot;` header and the assembly split enforces it at compile time. The parts worth having: `IRoller` is a `bool TryRoll(IRng, ulong simTick, WorldSnapshot)` seam, so scheduling *strategy* is pluggable and each roller owns its own cooldown; `EventDispatcher.Validate` is a switch whose `_ => false` default **rejects** unrecognised kinds rather than silently accepting them, and it re-checks the precondition the orchestrator already used so target selection and validation stay independent safety nets; `EventOrchestrator.Snapshot`/`Restore` persist the RNG state *and* every per-roller cooldown keyed by roller name, so save/load does not reset the pacing; and target selection draws from the RNG **only when more than one candidate qualifies**, specifically so single-candidate scenarios stay byte-identical across a save round-trip. There is a `StorytellerSaveRoundTripTests` proving that |
-| **Coupling to cut** | 14 of the 16 files are namespace-clean. The two that are not: `EventOrchestrator` → `Shipborn.Sim.Persistence.StorytellerSaveState` (becomes a module-owned POCO), and `SimEvent` → `Shipborn.Sim.Tiles.TileCoord` (one field). The real work is neither of those: **`WorldSnapshot` is entirely Shipborn game state** — living-pawn counts per ship, working machines, low-mood pawns — and it is threaded through `IRoller`, `EventDispatcher` and `EventOrchestrator`, so it has to become a `TWorld` type parameter or an `IWorldFacts` seam across all three. `SimEventKind` / `EventCategory` are likewise Shipborn's own content enums, appearing in five files, and must become caller-supplied ids. `AttentionStateDeriver` takes five booleans named after Shipborn's `PauseMode` — a rename, not a coupling. `SimEvent` + `CascadeChainWalker` are the Phase-8 alert ring buffer that happens to be co-located here; **leave them behind**, which also disposes of the `TileCoord` reference |
+| **Coupling to cut** | 14 of the 16 files are namespace-clean. The two that are not: `EventOrchestrator` → `Shipborn.Sim.Persistence.StorytellerSaveState` (becomes a module-owned POCO), and `SimEvent` → `Shipborn.Sim.Tiles.TileCoord` (one field). The real work is neither of those: **`WorldSnapshot` is entirely Shipborn game state** — living-pawn counts per ship, working machines, low-mood pawns — and it is threaded through `IRoller`, `EventDispatcher` and `EventOrchestrator`, so it has to become a `TWorld` type parameter or an `IWorldFacts` seam across all three. `SimEventKind` / `EventCategory` are likewise Shipborn's own content enums, appearing in ten files under `Shipborn.Sim/Events/` (eight consumers plus the two definition sites), and must become caller-supplied ids. `AttentionStateDeriver` takes five booleans named after Shipborn's `PauseMode` — a rename, not a coupling. `SimEvent` + `CascadeChainWalker` are the Phase-8 alert ring buffer that happens to be co-located here; **leave them behind**, which also disposes of the `TileCoord` reference |
 | **Cost** | 3 |
 | **Priority** | 7 — (2×2) + (6−3) |
 
 > **Overlaps the Deterministic RNG row — they divide as follows.** `IRng.cs` and
 > `SplitMix64Rng.cs` physically live in this directory and are already that row's *best impl*.
-> They ship in the RNG module; this module **depends on** it and does not re-ship them. The
-> line counts above include those two files (140 ln) for inventory honesty; this module's own
-> extractable surface is ~1,300 lines minus the ~320 of `SimEvent`/`CascadeChainWalker` left
-> behind. Extract the RNG module first — it is rank 4 anyway.
+> They ship in the RNG module, and this module carries its own duplicate copy rather than
+> depending on it — the spec's zero-dependency coupling rule rules out a runtime dependency
+> between modules here, so this is the same deliberate duplication trade as every module's own
+> `Log.cs`, not something to "fix" back into a shared reference. The line counts above include
+> those two files (140 ln) for inventory honesty; this module's own extractable surface is
+> ~1,300 lines minus the ~320 of `SimEvent`/`CascadeChainWalker` left behind. Extract the RNG
+> module first — it is rank 4 anyway.
 >
 > Judgment note on the Reuse 2: the second leg is thin, and a reviewer may reasonably score it
-> 1, which would put this at Priority 6 (rank ~28) instead of 7. `event_director.gd` builds its
+> 1, which would put this at Priority 5 (rank ~30–34) instead of 7. `event_director.gd` builds its
 > own `PanelContainer`/`Label`/`HBoxContainer` decision-card UI inline, and most of its 846
 > lines are game content (`quarrel`, `altar`, `breakdown`, `surge_active`, `fire_stores`); the
 > portable residue is maybe 100 lines of deck/beat/predicate logic. It is counted because that

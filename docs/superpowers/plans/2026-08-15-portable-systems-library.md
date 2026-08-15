@@ -23,8 +23,8 @@
 
 ### Carried forward from Task 1 (empirically established — binding on Tasks 2–5)
 
-These four facts were discovered by running the toolchain during Task 1, not by
-reading docs. Tasks 2–5 must satisfy all four or their export gate fails.
+These five facts were discovered by running the toolchain during Task 1, not by
+reading docs. Tasks 2–5 must satisfy all five or their export gate fails.
 
 1. **The five modules are already git repos**, each with a GitHub remote at
    `git@github.com:Yalton/<OldName>.git` and at least one prior commit. **Do not
