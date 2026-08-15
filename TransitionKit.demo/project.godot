@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+config/name="TransitionKit Demo"
+run/main_scene="res://Demo.tscn"
+config/features=PackedStringArray("4.6", "C#", "Forward Plus")
+
+[autoload]
+TransitionManager="*res://addons/TransitionKit/TransitionManager.tscn"
+
+[dotnet]
+project/assembly_name="TransitionKit.demo"
