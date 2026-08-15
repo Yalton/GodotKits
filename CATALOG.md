@@ -22,11 +22,21 @@ repeated in every row:
   byte-identical (13 entries, same order); 21 `Scripts/**.cs` files exist in both, 6 of
   them byte-identical and the rest diverged. BrutalArena adds `ActiveRagdoll/`,
   `Combat/`, `Gore/`, and `MeshPipeline/` on top. Anything present in both counts **once**.
-- **`Astracide` → `sundering` → `TerryLingers` is a porting chain for several
-  presentation-layer systems.** `sundering/Autoload/Audio.cs` says "Ported from
-  Autoload/Audio.gd"; `TerryLingers/scripts/managers/Audio.cs` says "trimmed port of
-  Astracide's Audio"; `sundering/Scripts/UI/MainMenu/ShaderWarmup.cs` says "2D port of
-  Astracide's ShaderWarmup (3D)". These count **once** each.
+- **Two — and only two — porting legs are verbatim confirmed in source, and each collapses
+  its own row to Reuse 1.** `TerryLingers/scripts/managers/Audio.cs:6` — "trimmed port of
+  Astracide's Audio", so Astracide→TerryLingers is one implementation deployed twice.
+  `sundering/Scripts/UI/MainMenu/ShaderWarmup.cs:15-16` — "2D port of Astracide's
+  ShaderWarmup (3D)", so Astracide→sundering is one implementation deployed twice **for
+  that system**.
+  There is **no** general `Astracide → sundering` porting chain, and an earlier draft of
+  this file wrongly asserted one. `sundering/Autoload/Audio.cs:5` says "Ported from
+  Autoload/Audio.gd" — sundering's *own* GDScript, not Astracide's C#. The structural
+  evidence says the two audio engines are independent: sundering's has no
+  `MAX_SAME_SOUND_INSTANCES`, no `RATE_LIMIT_WINDOW`, and no QuickAudio / Bryce Dixon / MIT
+  attribution (all present in `Astracide/Autoload/Audio.cs:7-14,160-192`), and
+  `sundering/Autoload/Audio.cs:589-590` files per-sender rate limiting as a FOLLOW-UP —
+  i.e. the defining Astracide feature is absent rather than trimmed. Treat each shared
+  filename as independent until a source comment says otherwise.
 
 **Cost** is derived from the concrete coupling list in the row, per the design doc's 1–5
 scale. `Priority` is deliberately blank — Task 7 folds in GDScript reuse and scores.
@@ -42,7 +52,7 @@ is both evidence the five were the right first picks and a list of future migrat
 | `SettingsKit` | `TerryLingers`, `BrutalArena`, `3DMultiplayerTemplate`, `sundering` (addon + fork) | `sundering/Autoload/SettingsManager.cs` (1399 ln), `Astracide/Autoload/SettingsManager/SettingsManager.cs` (1265 ln) |
 | `InputRemapKit` | `TerryLingers`, `BrutalArena`, `3DMultiplayerTemplate`, `sundering` (addon + fork) | `sundering/Autoload/InputRemapManager.cs` (168 ln), `Astracide/Autoload/InputMap/InputRemapManager.cs` (677 ln) |
 | `TransitionKit` | `TerryLingers`, `BrutalArena`, `3DMultiplayerTemplate` | `sundering/Autoload/TransitionManager/` (603 ln), `Astracide/Autoload/TransitionManager/` (563 ln) |
-| `DevConsoleKit` | `TerryLingers`, `BrutalArena`, `3DMultiplayerTemplate`, `sundering` (vendored at `addons/dev_console`, mounted from `Prefabs/UI/PersonalUI/dev_console.tscn` rather than as an autoload, with 5 project command handlers under `Scripts/UI/PersonalUI/DevConsoleHandlers/`) | `Astracide/Autoload/DevConsoleManager/` (386 ln + ~5.4k ln of command handlers) |
+| `DevConsoleKit` | `TerryLingers`, `BrutalArena`, `3DMultiplayerTemplate`, `sundering` (vendored at `addons/dev_console`, mounted from `Prefabs/UI/PersonalUI/dev_console.tscn` rather than as an autoload, with 20 `.cs` files under `Scripts/UI/PersonalUI/DevConsoleHandlers/` — 19 `*CommandHandler.cs` plus `DevGiveCatalog.cs`) | `Astracide/Autoload/DevConsoleManager/` (386 ln + ~5.4k ln of command handlers) |
 
 The two forks in each row are diverged, not stale copies — `SettingsManager` differs by
 2652 diff-lines between `sundering` and `Astracide`. Migrating them onto the kit is real
@@ -72,7 +82,7 @@ work, and it is explicitly out of scope for Wave 0.
 |---|---|
 | **Appears in** | `sundering/Scripts/Networking/DeterministicRng.cs` (C#, 55 ln)<br>`OlderProjects/UntitledSpaceGame/Shipborn.Sim/Events/SplitMix64Rng.cs` + `IRng.cs` (C#, 93 + 47 ln) |
 | **Reuse** | 2 — genuinely independent: sundering's is a networking-seed helper in `Sundering.Networking`, UntitledSpaceGame's is a SplitMix64 behind an `IRng` interface in the engine-free sim assembly, with its own xUnit suite (`Shipborn.Sim.Tests/Events/IrngTests.cs`) |
-| **Best impl** | `UntitledSpaceGame` — `IRng` seam plus a named algorithm (SplitMix64) with save/restore of internal state (the storyteller RNG is serialized into `SaveEnvelope.Storyteller`), and it is already `using`-free of Godot |
+| **Best impl** | `UntitledSpaceGame` — `IRng` seam plus a named algorithm (SplitMix64) with save/restore of internal state (the storyteller RNG is serialized as `StorytellerSaveState.RngState`, a `ulong` copied from `EventOrchestrator.Rng.State` on save and assigned back on load), and it is already `using`-free of Godot |
 | **Coupling to cut** | UntitledSpaceGame's: none — no `using Godot`, no singletons, no paths. sundering's: none in the file; its callers assume a shared round seed delivered by `sync_round_seed` RPC, which is caller-side, not module-side |
 | **Cost** | 1 |
 | **Priority** | — (scored in Task 7) |
@@ -100,7 +110,7 @@ work, and it is explicitly out of scope for Wave 0.
 | **Appears in** | `Astracide/Autoload/GameManager/Scripts/CrashHandler.cs` (C#, 579 ln) + `CrashHandlerHeartbeat.cs` |
 | **Reuse** | 1 |
 | **Best impl** | `Astracide` — only implementation. `static` class, no Node needed. Hooks `AppDomain.CurrentDomain.UnhandledException`, `ProcessExit`, **and** `FirstChanceException` — the last specifically because Godot swallows exceptions thrown inside engine callbacks and merely prints them, so they never reach `UnhandledException`. Writes to `user://crash_reports/`; a `.session_active` marker detects a hard kill on the next boot; a 160-entry breadcrumb ring buffer is flushed on stall; a watchdog thread reports a freeze after 10 consecutive missed 1 s heartbeats (consecutive-count rather than elapsed-time, specifically so OS suspend/resume does not false-positive); 20-report retention cap |
-| **Coupling to cut** | one call to `PhysicsDeferredQueue.Instance` (an Astracide autoload) — swap to a `[Export]`/parameter or drop; that is the *entire* coupling surface. No `res://` paths, no `GetNode("/root/…")` |
+| **Coupling to cut** | one call to `PhysicsDeferredQueue.Instance` (an Astracide autoload) — swap to an `[Export]`/parameter or drop. Three further path dependencies to parameterise, all `user://`: `user://crash_reports/` and `user://crash_reports/.session_active` (its own output), plus `user://logs/godot.log` and `.log.1`, which it reads to attach the engine log to a report and which assume Godot's `debug/file_logging` project setting is on. No `res://` paths, no `GetNode("/root/…")`, no other singletons |
 | **Cost** | 1 |
 | **Priority** | — (scored in Task 7) |
 
@@ -155,7 +165,7 @@ work, and it is explicitly out of scope for Wave 0.
 
 | | |
 |---|---|
-| **Appears in** | `3DMultiplayerTemplate/Scripts/Network/RpcSecurity.cs` (C#, 101 ln, + `RpcRateLimiter`) and `MultiplayerTemplate.Tests/RpcSecurityTests.cs`<br>`sundering/Autoload/AuthorityGate.cs` (C#, 62 ln, ~22 call sites) + `Scripts/Multiplayer/Chat/ChatRateLimiter.cs` (31 ln)<br>`TerryLingers/scripts/core/NetworkedManagerBase.cs` (48 ln) + `HostRpcAttribute.cs` / `AnyPeerRpcAttribute.cs` (11 ln each) |
+| **Appears in** | `3DMultiplayerTemplate/Scripts/Network/RpcSecurity.cs` (C#, 101 ln, + `RpcRateLimiter`) and `MultiplayerTemplate.Tests/RpcSecurityTests.cs`<br>`sundering/Autoload/AuthorityGate.cs` (C#, 62 ln; 105 `AuthorityGate.` references across 29 files) + `Scripts/Multiplayer/Chat/ChatRateLimiter.cs` (31 ln)<br>`TerryLingers/scripts/core/NetworkedManagerBase.cs` (48 ln) + `HostRpcAttribute.cs` / `AnyPeerRpcAttribute.cs` (11 ln each) |
 | **Reuse** | 3 — independent, and each picked a different mechanism for the same discipline: 3DMPT uses composable static predicates (`RequireServer`, `RequireKnownSender`, `RequireState`, per-peer rate limit, cooldown); sundering centralises the hand-rolled sender/authority checks into one helper; TerryLingers encodes it as a base class (`BroadcastFromHost` / `RequestFromAnyPeer`) plus two marker attributes |
 | **Best impl** | `3DMultiplayerTemplate` — the static-predicate form composes at any call site without forcing a base class on the caller, and it is the only one with unit tests (`RpcSecurityTests`, `ChatPolicyTests`) |
 | **Coupling to cut** | 3DMPT: `SessionManager.Instance` ×1 (a `RequireState` overload takes the session state — parameterise it), `DebugLogger.Instance` ×1. sundering's `AuthorityGate`: `using Godot` only. TerryLingers's base class: none (the attributes are zero-runtime markers, and its README caveat — a method carrying only the alias attribute is **not** wired by Godot — must survive into the module's porting-caveats section) |
@@ -246,7 +256,7 @@ work, and it is explicitly out of scope for Wave 0.
 | **Appears in** | `sundering/Autoload/SteamManager.cs` (C#, 345 ln) + `SteamRichPresence.cs` (174) + `AvatarService.cs` (63) + `Scripts/Multiplayer/networks/SteamNetwork.cs` (749)<br>`Astracide/Autoload/SteamManager/SteamManager.cs` (C#, 515 ln)<br>`3DMultiplayerTemplate/Scripts/Network/SteamTransport.cs` (C#, 282 ln) + `Scripts/Network/PlayerIdentityService.cs` (84)<br>`BrutalArena/Scripts/Network/SteamTransport.cs` — same lineage as 3DMPT |
 | **Reuse** | 3 — independent. All three sit on the same GodotSteam GDExtension and all three therefore call it through `Engine.GetSingleton("Steam").Call(...)` (no C# bindings exist), but the wrappers around it were written separately and expose different surfaces: sundering's is lobby/transport-first, Astracide's is stats/achievement-first, 3DMPT's is transport + identity/avatar/mute-persistence |
 | **Best impl** | `3DMultiplayerTemplate` — smallest surface, cleanest split (transport in `SteamTransport`, identity/avatar/mute in `PlayerIdentityService`), and it degrades correctly when Steam is absent or signed out rather than assuming init succeeded. sundering's `SteamNetwork` is the most battle-tested but is 749 lines welded to its own transport base |
-| **Coupling to cut** | 3DMPT: `DebugLogger.Instance` ×2, `SessionManager.Instance` ×1, `user://social_profile.cfg` for persisted mute/block, and a hardcoded App ID (480, the Spacewar dev id) inside `SteamTransport.cs` that must become an `[Export]`. sundering: `SteamManager.Instance` ×7 + `GameManager.Instance` ×2 + `NetworkManager.Instance` ×1 inside `SteamNetwork`; `AvatarService` is one `SteamManager.Instance`. Astracide: essentially free-standing (`Instance` singleton, `[Export] AppId`, `steam_appid.txt` fallback) |
+| **Coupling to cut** | 3DMPT, across both cited files: `DebugLogger.Instance` ×8 (×6 in `SteamTransport.cs`, ×2 in `PlayerIdentityService.cs`), `SessionManager.Instance` ×2 (one each), two `user://` state files — `user://steam_lobby.state` (`SteamTransport.cs:12`) and `user://social_profile.cfg` (`PlayerIdentityService.cs:13`, persisted mute/block) — and `public const int AppId = 480` (`SteamTransport.cs:18`, the Spacewar dev id, also pushed into `SteamAppId`/`SteamGameId` env vars at `:59-60`) which must become an `[Export]`. sundering: `SteamManager.Instance` ×7 + `GameManager.Instance` ×2 + `NetworkManager.Instance` ×1 inside `SteamNetwork`; `AvatarService` is one `SteamManager.Instance`. Astracide: essentially free-standing (`Instance` singleton, `[Export] AppId`, `steam_appid.txt` fallback) |
 | **Cost** | 3 |
 | **Priority** | — (scored in Task 7) |
 
@@ -281,18 +291,23 @@ work, and it is explicitly out of scope for Wave 0.
 
 | | |
 |---|---|
-| **Appears in** | `OlderProjects/UntitledSpaceGame/Shipborn.Sim/Persistence/` (C#) — `SaveEnvelope.cs` 84, `SaveEnvelopeValidator.cs` 84, `SaveSchemaVersion.cs` 49, `SaveMigrator.cs` 59, `SaveJsonContext.cs` 138 — plus `Scripts/Persistence/SaveWriter.cs` (91) and `SaveService.cs` (497)<br>`Astracide/Autoload/RunPersistence/` (C#) — `RunPersistence.cs` 264, `RunSaveData.cs` 1039 — plus `Scripts/Misc/DemoPersistence.cs` (164)<br>`sundering/Autoload/GameManager/StatTracker.cs` (encrypted `user://` stat file + Steam Cloud) and `CareerTracker.cs` (413) |
-| **Reuse** | 3 — independent |
+| **Appears in** | `OlderProjects/UntitledSpaceGame/Shipborn.Sim/Persistence/` (C#) — `SaveEnvelope.cs` 84, `SaveEnvelopeValidator.cs` 84, `SaveSchemaVersion.cs` 49, `SaveMigrator.cs` 59, `SaveJsonContext.cs` 138 — plus `Scripts/Persistence/SaveWriter.cs` (91) and `SaveService.cs` (497)<br>`Astracide/Autoload/RunPersistence/` (C#) — `RunPersistence.cs` 264, `RunSaveData.cs` 1039 — plus `Scripts/Misc/DemoPersistence.cs` (164) and `Autoload/StatTracker/StatTracker.cs` (1161; the encrypted, Steam-Cloud-synced lifetime-stat store — `SyncFromCloud` at `:466`, `FileAccess.OpenEncrypted` at `:709`)<br>`sundering/Autoload/GameManager/GameManager.cs` (C#) — `load_or_create_profile` / `save_profile` around `:249-295`, persisting a `PlayerProfile` `Resource` with a `SchemaVersion` + `MigrateInPlace` migration hook, written by `Autoload/GameManager/CareerTracker.cs` (413) |
+| **Reuse** | 3 — survives, but on a corrected third leg. An earlier draft cited `sundering/Autoload/GameManager/StatTracker.cs` here; that was a **mis-identification** — sundering's `StatTracker` is an in-memory per-round counter `Node` (child of `GameManager.tscn`, `Godot.Collections.Dictionary` tallies) with zero `user://`, zero `Cloud` and zero `encrypt` in the file. sundering's real persistence is the `PlayerProfile` path above, and it is independent of the other two: a Godot `Resource` saved through `ResourceLoader`/`ResourceSaver` with an integer schema version and an explicit in-place migration policy, versus UntitledSpaceGame's JSON envelope and Astracide's encrypted binary blob |
 | **Best impl** | `UntitledSpaceGame` — and specifically its *envelope* layer, not its payload. `SaveWriter.WriteAtomic` is the crash-safe tmp → `Flush(flushToDisk:true)` → `File.Move(overwrite:true)` pattern with a documented 64 KB buffer size chosen to dodge dotnet/runtime #100229, a 16 MB payload cap symmetric with the read cap, and directory auto-creation because `user://saves/` is not created by Godot on first run. `SaveEnvelopeValidator` hard-rejects a schema-version mismatch or corrupt JSON as one typed exception |
-| **Coupling to cut** | `SaveWriter`: **none** — pure `System.IO`, no `using Godot`, explicitly documented as safe to call from a worker thread. `SaveEnvelopeValidator` / `SaveSchemaVersion`: none, but they are generic over a concrete `SaveEnvelope` whose ~10 fields are all Shipborn game state — the module's version is `SaveEnvelope<TPayload>` or an interface. `SaveService` is the coupled half: it holds a `SemaphoreSlim(1,1)`, drives an autosave `Timer`, resolves `user://` via `ProjectSettings.GlobalizePath` on the main thread, and touches `Shipborn.Sim.Bridge/Events/Fleet/Threading`. Astracide's `DemoPersistence.GetSavePath` additionally encodes a demo-vs-full save-path split, and `StatTracker` has a 32-character encryption key literal in source |
+| **Coupling to cut** | `SaveWriter`: **none** — pure `System.IO`, no `using Godot`, explicitly documented as safe to call from a worker thread. `SaveEnvelopeValidator` / `SaveSchemaVersion`: none, but they are generic over a concrete `SaveEnvelope` whose ~10 fields are all Shipborn game state — the module's version is `SaveEnvelope<TPayload>` or an interface. `SaveService` is the coupled half: it holds a `SemaphoreSlim(1,1)`, drives an autosave `Timer`, resolves `user://` via `ProjectSettings.GlobalizePath` on the main thread, and touches `Shipborn.Sim.Bridge/Events/Fleet/Threading`. Astracide's `DemoPersistence.GetSavePath` additionally encodes a demo-vs-full save-path split. sundering's leg is `Resource`-based, so it inherits Godot's `ResourceLoader` and cannot share a serializer with the other two — the module ships the *envelope + atomic write + migration* seam, not a serializer |
 | **Cost** | 3 |
 | **Priority** | — (scored in Task 7) |
+
+> Secret in host source — do not carry into a module: `Astracide/Autoload/StatTracker/StatTracker.cs:14`
+> holds a hard-coded 32-character encryption key used at `:709` (`FileAccess.OpenEncrypted`).
+> Any extraction of the encrypted-store pattern must take the key as required configuration
+> with no compiled-in default. Value not reproduced here. Host left untouched.
 
 ## Content registry (id → authored `.tres`, editor-populated)
 
 | | |
 |---|---|
-| **Appears in** | `sundering/Autoload/Registries/` (C#) — `RegistryIndex.cs` 96 plus 13 content registries (`Frame`, `Module`, `Kit`, `Perk`, `Projectile`, `Effect`, `Grenade`, `Vfx`, `Material`, `Fracture`, `Enemy`, `Prop`, `Vegetation`), ~11 of which compose the shared index<br>`TerryLingers/scripts/data/PropRegistry.cs` (49) + `scenes/data/NpcRegistry.tscn` + `scripts/data/DeckDataLoader.cs` (145, JSON-manifest variant) |
+| **Appears in** | `sundering/Autoload/Registries/` (C#) — `RegistryIndex.cs` 96 is the only file at that level; the registries live one directory down as `Registries/<Name>Registry/<Name>Registry.cs`, and there are **16**: `ActiveAbility`, `BotSkill`, `Effect`, `Enemy`, `Fracture`, `Frame`, `Grenade`, `Kit`, `Material`, `Module`, `Perk`, `Player`, `Projectile`, `Prop`, `Vegetation`, `Vfx`. Fifteen are content registries; `PlayerRegistry` is the peer table. ~11 compose the shared index. (`sundering/docs/architecture/ARCHITECTURE.md` still says "13 content registries" — it predates `ActiveAbilityRegistry` and `BotSkillRegistry`)<br>`TerryLingers/scripts/data/PropRegistry.cs` (49) + `scenes/data/NpcRegistry.tscn` + `scripts/data/DeckDataLoader.cs` (145, JSON-manifest variant) |
 | **Reuse** | 2 — independent. sundering's is `[Export] Array<T>` on a `.tscn` indexed by id; TerryLingers's `DeckDataLoader` is the same idea over `res://data/{category}/_manifest.json` + JSON files |
 | **Best impl** | `sundering` — `RegistryIndex<T>` is composed rather than inherited (deliberately: Godot's source generator does not reliably support generic `Node` bases, and a serialization break would silently empty a registry), and it exposes the two-lookup discipline that matters: `Get(id)` logs and returns null for ids that may legitimately be absent (UI, network), `Require(id)` throws for ids that must exist |
 | **Coupling to cut** | `RegistryIndex.cs` itself: **none** — `using System` / `System.Collections.Generic` only, no Godot import. The cost is not in the index; it is that the module must ship the *pattern* (an abstract `IdRegistry<T>` autoload plus the `.tscn` `[Export]`-array wiring convention and the `node_paths` caveat) rather than one class, because every concrete registry is game content |
@@ -315,16 +330,14 @@ work, and it is explicitly out of scope for Wave 0.
 | | |
 |---|---|
 | **Appears in** | `Astracide/Autoload/Audio.cs` (C#, 818 ln)<br>`sundering/Autoload/Audio.cs` (C#, 1003 ln)<br>`TerryLingers/scripts/managers/Audio.cs` (C#, 72 ln) + `SfxManager.cs` (61) + `AudioManager.cs` (14) |
-| **Reuse** | 1, deployed three times — **not three implementations.** The chain is explicit in the source: Astracide's header credits Bryce Dixon's MIT-licensed `Godot_QuickAudio`; sundering's says "Ported from Autoload/Audio.gd"; TerryLingers's says "trimmed port of Astracide's Audio… dropped: slow-mo global pitch, crossfades, bus-graph watchdog" |
+| **Reuse** | 2 — `Astracide` (deployed twice: `TerryLingers/scripts/managers/Audio.cs:6` says "trimmed port of Astracide's Audio… dropped: slow-mo global pitch, crossfades, bus-graph watchdog") and `sundering`, which is **independent**. sundering's header (`Autoload/Audio.cs:5`) says "Ported from Autoload/Audio.gd" — its own GDScript, not Astracide's C# — and it carries none of Astracide's identifying features: no `MAX_SAME_SOUND_INSTANCES`, no `RATE_LIMIT_WINDOW`, no QuickAudio/Bryce Dixon/MIT attribution, and `Audio.cs:589-590` records per-sender rate limiting as an unimplemented FOLLOW-UP |
 | **Best impl** | `Astracide` for breadth (per-stream and per-id rate limiting, a 32-deep `AudioStreamPlayer3D` pool, global pitch scale for slow-mo, and a watchdog that periodically scans `AudioServer` for a muted master or a left-solo'd bus — the "all audio drops out until you pause" bug). `sundering`'s is the better *tuned* one: it documents why Godot's default `MaxDistance` 2000 silences sounds visible on screen at the game's camera zoom, and exposes the falloff as `[Export]`s |
-| **Coupling to cut** | sundering: `DebugLogger` module registration; two `[Rpc]` methods (`sync_sound_2d`, `sync_sound`) that make the module multiplayer-aware — the module should emit locally and let the host wrap the RPC. TerryLingers: `DebugLogger.Instance`, and it depends on an `AudioBuses.Sfx` bus it creates at startup. Astracide: `DebugLogger` + `PhysicsDeferredQueue`. Third-party licence (MIT, Bryce Dixon) must be carried into the module |
+| **Coupling to cut** | sundering: `DebugLogger` module registration; two `[Rpc]` methods (`sync_sound_2d`, `sync_sound`) that make the module multiplayer-aware — the module should emit locally and let the host wrap the RPC; and those RPCs currently take a raw `res://` sound path on the wire (flagged in-source as a follow-up to hydrate by id instead), which a module must not do. TerryLingers: `DebugLogger.Instance`, and it depends on an `AudioBuses.Sfx` bus it creates at startup. Astracide: `DebugLogger` + `PhysicsDeferredQueue`. If Astracide's is chosen, the third-party licence (MIT, Bryce Dixon, `Godot_QuickAudio`) must be carried into the module |
 | **Cost** | 3 |
 | **Priority** | — (scored in Task 7) |
 
-> Judgment note: Reuse 1 under the strict definition badly understates this one — it is the
-> single most-deployed system found in the survey (3 of 7 projects, each an active port
-> rather than a stale copy). Task 7 should treat it as a ranking exception if the GDScript
-> pass does not already lift it.
+> Judgment note: audio is present in 3 of 7 projects as 2 independent implementations —
+> the strongest combined demand signal in the survey. Reuse 2 is the defensible count.
 
 ## Music director (playlist state machine, network-synced)
 
@@ -370,28 +383,51 @@ work, and it is explicitly out of scope for Wave 0.
 | **Cost** | 3 |
 | **Priority** | — (scored in Task 7) |
 
-## Transport abstraction + lobby/session lifecycle
+## Transport abstraction (ENet + Steam behind one handler) and LAN discovery
 
 | | |
 |---|---|
-| **Appears in** | `3DMultiplayerTemplate/Scripts/Network/` (C#) — `SessionManager.cs` 398, `EnetTransport.cs` 128 (incl. UDP-broadcast LAN discovery), `SteamTransport.cs` 282, `MatchSceneCoordinator.cs` 168, `MatchSceneMount.cs` 12<br>`sundering/Autoload/NetworkManager.cs` (683) + `Scripts/Multiplayer/networks/` (`NetworkHandlerBase.cs` 153, `ENetNetwork.cs` 240, `SteamNetwork.cs` 749)<br>`TerryLingers/scripts/managers/NetworkManager.cs` (651) + `scripts/managers/SessionManager.cs` (362)<br>`BrutalArena/Scripts/Network/` — same lineage as 3DMPT |
-| **Reuse** | 3 — independent. All three arrived at "one abstraction, two transports", which is itself the signal |
-| **Best impl** | `3DMultiplayerTemplate` — explicit `SessionState` enum (`Offline/Connecting/Lobby/Loading/Playing/Results`), build+protocol rejection *before* peer registration, LAN discovery over UDP broadcast, headless dedicated-server mode with config/argument overrides, and `MatchSceneCoordinator`'s synchronised threaded scene load with per-peer readiness and late-join support — which is the piece the other two do not have |
-| **Coupling to cut** | 3DMPT `MatchSceneCoordinator`: `SessionManager.Instance` ×12, `DebugLogger.Instance` ×4, and a hardcoded `res://scenes/gameplay/example_arena.tscn` default. `SteamTransport` carries a hardcoded App ID. sundering `NetworkManager`: `TransitionManager.Instance`, `SteamManager.Instance`, `NetworkHelpers.Instance`, `GameManager.Instance` ×1 each plus three hardcoded scene paths (`res://Prefabs/UI/main_menu.tscn`, `res://Prefabs/Networks/steam_network.tscn`, `res://Prefabs/Networks/enet_network.tscn`); `SteamNetwork` adds `SteamManager.Instance` ×7 and `GameManager.Instance` ×2 |
-| **Cost** | 4 |
+| **Appears in** | `3DMultiplayerTemplate/Scripts/Network/` (C#) — `EnetTransport.cs` 128 (direct IP + UDP-broadcast LAN discovery on port 8911), `SteamTransport.cs` 282<br>`sundering/Scripts/Multiplayer/networks/` (C#) — `NetworkHandlerBase.cs` 153, `ENetNetwork.cs` 240, `SteamNetwork.cs` 749 — swapped by `Autoload/NetworkManager.cs` (683) via a `MultiplayerNetworkType` enum<br>`BrutalArena/Scripts/Network/` — same lineage as 3DMPT<br>`TerryLingers/scripts/managers/NetworkManager.cs` (651) — **ENet only**; `:98-99` documents a two-method seam ("Phase 4 Steam swap changes ONLY these two methods") but no second transport exists |
+| **Reuse** | 2 — `3DMultiplayerTemplate` and `sundering`, independent. TerryLingers is **not** counted: it has a designed seam, not an implementation |
+| **Best impl** | `3DMultiplayerTemplate` — the two transports are peers behind one surface with no scene indirection, and `EnetTransport` carries the LAN discovery (bind a `PacketPeerUdp` listener on 8911, broadcast to `255.255.255.255`) that neither other project has. sundering's `SteamNetwork` is far more battle-tested but is 749 lines and instantiates each transport from a `PackedScene` |
+| **Coupling to cut** | 3DMPT `EnetTransport`: `DebugLogger.Instance` ×4, `SessionManager.Instance` ×1. 3DMPT `SteamTransport`: `DebugLogger.Instance` ×6, `SessionManager.Instance` ×1, `user://steam_lobby.state` (`:12`), `public const int AppId = 480` (`:18`, also written to the `SteamAppId`/`SteamGameId` env vars at `:59-60`) — must become an `[Export]`. sundering `NetworkManager`: `TransitionManager.Instance`, `SteamManager.Instance`, `NetworkHelpers.Instance`, `GameManager.Instance` ×1 each, plus three hardcoded `res://` paths (`Prefabs/UI/main_menu.tscn`, `Prefabs/Networks/steam_network.tscn`, `Prefabs/Networks/enet_network.tscn`) — the last two because transports are `PackedScene`s, so the module must switch to plain types. sundering `NetworkHandlerBase`: `GameManager.Instance` ×2, `SteamManager.Instance` ×1. `ENetNetwork`: `GameManager.Instance` ×1. `SteamNetwork`: `SteamManager.Instance` ×7, `GameManager.Instance` ×2, `NetworkManager.Instance` ×1 |
+| **Cost** | 3 |
 | **Priority** | — (scored in Task 7) |
 
-> Judgment note: this is the largest single candidate in the survey and the one most likely
-> to be mis-scoped. It is really 4–5 modules (transport, session state, scene sync, LAN
-> discovery, dedicated-server mode) that happen to be shipped together. Recommend splitting
-> before scheduling; the clock, quality monitor, RPC guards, chat and voice entries above are
-> already the separable pieces that were pulled out of it.
+> Depends on the Steam-wrapper entry above for its Steam leg; the ENet leg and LAN discovery
+> stand alone and could ship first.
+
+## Session state machine, compatibility gate and dedicated-server bootstrap
+
+| | |
+|---|---|
+| **Appears in** | `3DMultiplayerTemplate/Scripts/Network/SessionManager.cs` (C#, 398 ln) + `NetworkBuildInfo.cs` (14) + `server.cfg.example`<br>`sundering/Autoload/NetworkManager.cs` (683 ln — lifecycle handled inline, no session-state type) + `Scripts/Multiplayer/BuildInfo.cs` (121)<br>`BrutalArena/Scripts/Network/SessionManager.cs` — same lineage as 3DMPT |
+| **Reuse** | 2 — independent. `TerryLingers` is deliberately **not** counted here: its `scripts/managers/SessionManager.cs` (362) is round-structure and results (`SessionResultsReceived`, `CurrentRound`/`TotalRounds`, rotation planning), not a network session lifecycle; its connection lifecycle is inline in `NetworkManager.cs` and its phase machine (`GameStateManager`, 2401 ln) is game content |
+| **Best impl** | `3DMultiplayerTemplate` — an explicit `SessionState` enum (`Offline/Connecting/Lobby/Loading/Playing/Results`) is the thing sundering lacks and pays for (its `ARCHITECTURE.md` §4 records the same problem one layer up: a typed `MatchStateMachine` coexisting with scattered booleans). It also rejects incompatible builds *before* peer registration, and detects dedicated-server mode from `DisplayServer.GetName() == "headless"` plus `--server`, with `--port=` / `--server-name=` / `--max-players=` overriding a `res://server.cfg` |
+| **Coupling to cut** | 3DMPT `SessionManager`: `DebugLogger.Instance` ×13, `MatchSceneCoordinator.Instance` ×3 (so scene-sync is a collaborator, not an internal — see the next row), one hardcoded `res://server.cfg` default (`:366`). The build/protocol gate is the build-identity entry above, and would be consumed rather than duplicated. sundering: no separable session type exists — extracting this leg means writing the state enum, not lifting it |
+| **Cost** | 3 |
+| **Priority** | — (scored in Task 7) |
+
+## Synchronised match-scene load (peer readiness, late join)
+
+| | |
+|---|---|
+| **Appears in** | `3DMultiplayerTemplate/Scripts/Network/MatchSceneCoordinator.cs` (C#, 168 ln) + `MatchSceneMount.cs` (12)<br>`BrutalArena/Scripts/Network/MatchSceneCoordinator.cs` — same lineage |
+| **Reuse** | 1 (deployed twice) |
+| **Best impl** | `3DMultiplayerTemplate` — only implementation, and it solves the specific problem that "everyone calls `ChangeSceneToFile`" does not: a threaded load per peer, a `_waitingFor` set that gates match start on every peer reporting ready, a `_loadGeneration` counter so a superseded load cannot land late, and a late-join path that mounts the already-active scene. `MatchSceneMount` is a 12-line component that registers the container node, replacing the usual owner-name convention |
+| **Coupling to cut** | `SessionManager.Instance` ×12 — by far the heaviest coupling of the three transport-family rows, and the reason this cannot ship before the session row settles; it reads session state and peer roster and pushes state transitions back. `DebugLogger.Instance` ×4. One hardcoded `public const string DefaultMatchScene = "res://scenes/gameplay/example_arena.tscn"` — must become a required parameter |
+| **Cost** | 3 |
+| **Priority** | — (scored in Task 7) |
+
+> Judgment note: extract **after** the session row, or together with it. On its own the ×12
+> `SessionManager.Instance` count would make this Cost 4; it is Cost 3 only on the assumption
+> that the session module exists to depend on.
 
 ## Adaptive wave / encounter director
 
 | | |
 |---|---|
-| **Appears in** | `Astracide/Autoload/GameManager/Scripts/WaveManagement/` (C#) — `WaveManager.cs` 2148, `SpawnManager.cs` 1961, `WaveCompositionBuilder.cs` 973, `WavePointsCalculator.cs` 356, `WavePerformanceTracker.cs` 359, `SquadDiversityTracker.cs` 53, `ChampionManager.cs` 209<br>`sundering/Scripts/Gameplay/Enemies/EnemyWaveDirector.cs` (181) + `EnemyWaveCore.cs` (61) + `Scripts/Resources/Enemies/EnemyWaveConfig.cs` (34) + `Scripts/Test/EnemyWaveHarness.cs` |
+| **Appears in** | `Astracide/Autoload/GameManager/Scripts/WaveManagement/` (C#) — `SpawnManager.cs` 1961, `ChampionManager.cs` 209 — and `WaveManagement/WaveAI/` — `WaveManager.cs` 2148, `WaveCompositionBuilder.cs` 973, `WavePerformanceTracker.cs` 359, `WavePointsCalculator.cs` 356, `SquadDiversityTracker.cs` 53<br>`sundering/Scripts/Gameplay/Enemies/EnemyWaveDirector.cs` (181) + `EnemyWaveCore.cs` (61) + `Scripts/Resources/Enemies/EnemyWaveConfig.cs` (34) + `Scripts/Test/EnemyWaveHarness.cs` |
 | **Reuse** | 2 — independent |
 | **Best impl** | split. `sundering`'s shape is right — a pure `EnemyWaveCore` driven by a `wave_config.tres`, with a headless harness — but it is a thin population trickle. `Astracide`'s is the real director: a points budget per wave, composition built from squad templates with a diversity tracker, and a performance tracker that adapts the budget to how the player is actually doing |
 | **Coupling to cut** | `WaveManager` is the blocker: `GameManager.Instance` ×62 and `DebugLogger.Instance` ×89, plus `AchievementManager.Instance` ×3 and `StatTracker.Instance` ×1. The genuinely portable slice is the three helpers, which are nearly clean — `WavePointsCalculator` has only `DebugLogger.Instance` ×11 and no other coupling; `WaveCompositionBuilder` adds `GameManager.Instance` ×2; `WavePerformanceTracker` adds ×3. `sundering`'s `EnemyWaveCore` has **zero** couplings; its `EnemyWaveDirector` has `GameManager.Instance` ×3 + `EnemyRegistry.Instance` ×1 |
