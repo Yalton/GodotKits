@@ -21,6 +21,44 @@
 - **Godot 4.6**, `config/features=PackedStringArray("4.6", "C#", "Forward Plus")` in every demo `project.godot`.
 - **A module is done only when** the headless harness exits 0 **and** the headless export succeeds, with actual command output shown.
 
+### Carried forward from Task 1 (empirically established — binding on Tasks 2–5)
+
+These four facts were discovered by running the toolchain during Task 1, not by
+reading docs. Tasks 2–5 must satisfy all four or their export gate fails.
+
+1. **The five modules are already git repos**, each with a GitHub remote at
+   `git@github.com:Yalton/<OldName>.git` and at least one prior commit. **Do not
+   `git init`** — commit into the existing repo. **Do not push**; renaming the
+   remotes to match the new `*Kit` names is a decision left to the human.
+2. **`net8.0` works** under the .NET 10.0.110 SDK. No `TargetFramework` change.
+3. **`project/assembly_name` and the `.csproj` filename must be byte-identical.**
+   MSBuild derives `AssemblyName` from the `.csproj` filename; Godot loads the
+   assembly by `project/assembly_name`. A mismatch fails to instantiate *every*
+   C# script in the project with a misleading "class could not be found" error,
+   and the smoke run hangs forever instead of exiting. So
+   `SettingsKit.demo.csproj` requires `project/assembly_name="SettingsKit.demo"`.
+4. **MSBuild's compile glob cannot enumerate into a symlinked directory** — not
+   with the default glob and not with an explicit wildcard `Include` naming the
+   symlinked path. Glob the module's real path and transform the item identities
+   back onto the symlinked path:
+
+```xml
+  <ItemGroup>
+    <_ModuleRealFiles Include="../<Name>Kit/**/*.cs" />
+    <Compile Include="@(_ModuleRealFiles->'addons/<Name>Kit/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </ItemGroup>
+```
+
+5. **Each demo needs its own `.sln`**, which Godot never generates headlessly.
+   `--export-release` fails without it. Generate and correct it:
+
+```bash
+dotnet new sln -n "<Name>Kit.demo" -f sln   # -f sln: dotnet 10 defaults to .slnx, which Godot's exporter rejects
+dotnet sln "<Name>Kit.demo.sln" add <Name>Kit.demo.csproj
+# then hand-fix: dotnet sln maps every Release|* ActiveCfg/Build.0 to Debug|Any CPU.
+# Point all six Release lines at Release|Any CPU, or --export-release silently builds Debug.
+```
+
 ## File Structure
 
 Wave 0 produces, for each of five modules:
@@ -449,7 +487,7 @@ Rewrite `res://addons/SettingsManager/` → `res://addons/SettingsKit/`, replace
 
 ```bash
 cd /data/fast/Projects/Tech/Games/Godot/Modules/SettingsKit
-git init -q && git add -A
+git add -A   # repo already exists (GitHub remote); do NOT git init
 git commit -q -m "SettingsKit: portable user-settings autoload for Godot 4 C#"
 
 cd /data/fast/Projects/Tech/Games/Godot/Modules
@@ -596,7 +634,7 @@ Rewrite `res://addons/TransitionManager/` → `res://addons/TransitionKit/` and 
 
 ```bash
 cd /data/fast/Projects/Tech/Games/Godot/Modules/TransitionKit
-git init -q && git add -A
+git add -A   # repo already exists (GitHub remote); do NOT git init
 git commit -q -m "TransitionKit: portable scene-transition overlay for Godot 4 C#"
 
 cd /data/fast/Projects/Tech/Games/Godot/Modules
@@ -791,7 +829,7 @@ Rewrite `res://addons/dev_console/` → `res://addons/DevConsoleKit/` and `DevCo
 
 ```bash
 cd /data/fast/Projects/Tech/Games/Godot/Modules/DevConsoleKit
-git init -q && git add -A
+git add -A   # repo already exists (GitHub remote); do NOT git init
 git commit -q -m "DevConsoleKit: portable in-game developer console for Godot 4 C#"
 
 cd /data/fast/Projects/Tech/Games/Godot/Modules
@@ -1001,7 +1039,7 @@ Rewrite `res://addons/debug_manager/` → `res://addons/DebugLogKit/`. Add `usin
 
 ```bash
 cd /data/fast/Projects/Tech/Games/Godot/Modules/DebugLogKit
-git init -q && git add -A
+git add -A   # repo already exists (GitHub remote); do NOT git init
 git commit -q -m "DebugLogKit: portable per-module debug logging, DebugDraw3D dependency removed"
 
 cd /data/fast/Projects/Tech/Games/Godot/Modules
