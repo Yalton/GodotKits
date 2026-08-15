@@ -62,17 +62,20 @@ count that would otherwise have inflated.
   Likewise `addons/quick_audio/Audio.gd` (Bryce Dixon, MIT) and `addons/input_helper`.
   **None of it counts.**
 - **Lineage A — `Crypticism`, `CryptidCrusaders` and `astralpath` are one project and two
-  forks of it.** 184–196 `.gd` paths are shared between any pair, 112–122 of them
-  byte-identical, and the `[autoload]` blocks are the same 12–14 entries. The fork *direction*
+  forks of it.** 184–196 `.gd` paths are shared between any pair, **112–171** of them
+  byte-identical (Crypticism↔CryptidCrusaders 112/184, Crypticism↔astralpath 122/196, and
+  CryptidCrusaders↔astralpath **171 of 190** — that last pair has barely diverged at all),
+  and the `[autoload]` blocks are the same 12–14 entries. The fork *direction*
   is not established and does not matter here: anything present in more than one of the three
   counts **once**. (`CrypticismOldPlayerFolder` is a stray texture folder — 0 `.gd` files —
   not a fourth fork.)
 - **Lineage B — `ergosphere` is the GDScript predecessor of `Astracide` (C#), and
   `brown-note` is its sibling.** `ergosphere`'s autoload list is Astracide's autoload list
   in GDScript (`Audio`, `SettingsManager`, `TransitionManager`, `ButtonSoundManager`,
-  `GameManager`, `DevConsoleManager`, `Utilities`), and
+  `GameManager`, `DevConsoleManager`, and `CommonUtils` → `Utilities.gd`), and
   `ergosphere/Subsystems/PostProcessing/` is `Astracide/Subsystems/PostProcessing/` minus
-  the later additions — same 8 effect scripts, same `post_process_shader.gd` base.
+  the later additions — 8 files: 7 effect scripts on the same `post_process_shader.gd` base,
+  every one of which is still present in Astracide's tree.
   `brown-note` shares `Autoload/Audio.gd` and `Autoload/DebugLog.gd` with `ergosphere`
   **byte-identically**. So ergosphere's systems are the *ancestors* of C# legs already
   counted, not new implementations.
@@ -84,12 +87,21 @@ count that would otherwise have inflated.
   files — not a second project, and not a second implementation of anything in it.
 - **Genuinely independent small projects:** `SomeoneCameBack`, `Minedot`,
   `PredictionMarket`, `akashic`, `Pong`, `TankGame`, `UntitledSim`, `FishTankSim`.
+- **Inspected, nothing extractable — recorded so the survey is exhaustive over
+  `OlderProjects/`:** `DungeonMasterAstral` (1 file, a `.png`; 0 `.gd` — not a project),
+  `Undine` (2 `.gd`: `main.gd` + `Card.gd`), and `FallingEverything3D` (7 `.gd` — a voxel
+  falling-sand prototype: `voxel_simulation`, `voxel_world`, `voxel_renderer`, `voxel_types`,
+  `camera_controller`, plus a `.gdshader`). FallingEverything3D's nearest neighbour is
+  sundering's `FallingSand`/`DestructibleTileMap`, which is already a leg of the unscheduled
+  Cost-5 row at the bottom of this file; the prototype adds nothing that row does not have.
 
 Net effect of the shallow pass: **one** scheduled entry gained a Reuse count (content
 registry, 2→3), one unscheduled entry gained one (background sim thread, 2→3), and **three**
 new entries were promoted — weather/day-night and dialogue out of Lineages A and B, the WFC
 generator out of `akashic`. Everything else the back-catalog appeared to offer turned out to
 be COGITO, QuickAudio, a fork of itself, or an ancestor of a C# leg already counted.
+`SomeoneCameBack`'s `event_director.gd` later became the second leg of the *Storyteller /
+event director* row, which is a C# entry added during review — see its provenance note.
 
 ---
 
@@ -157,34 +169,35 @@ error. Build it first, then work the table.
 | 12 | Network clock & timers | 1 | 1 | **7** |
 | 13 | Crash handler & watchdog | 1 | 1 | **7** |
 | 14 | Input device tracker | 1 | 1 | **7** |
-| 15 | Voice chat | 2 | 3 | **7** |
-| 16 | Host-validated interaction | 2 | 3 | **7** |
-| 17 | Networked physics props | 2 | 3 | **7** |
-| 18 | Achievements & stats sync | 2 | 3 | **7** |
-| 19 | Status-effect / buff framework | 2 | 3 | **7** |
-| 20 | Pooled audio engine | 2 | 3 | **7** |
-| 21 | Music director | 2 | 3 | **7** |
-| 22 | Transport abstraction & LAN | 2 | 3 | **7** |
-| 23 | Session state machine | 2 | 3 | **7** |
-| 24 | Screenshot capture | 1 | 2 | **6** |
-| 25 | Connection quality monitor | 1 | 2 | **6** |
-| 26 | Weather & day/night cycle | 1 | 2 (1 + 1 GD port) | **6** |
-| 27 | WFC GridMap level generator | 1 | 2 (1 + 1 GD port) | **6** |
-| 28 | Adaptive wave / encounter director | 2 | 4 | **6** |
-| 29 | Shader / asset warm-up | 1 | 3 | **5** |
-| 30 | HPA* pathfinding | 1 | 3 | **5** |
-| 31 | Mod loader | 1 | 3 | **5** |
-| 32 | Synchronised match-scene load | 1 | 3 | **5** |
-| 33 | Dialogue box | 1 | 3 (2 + 1 GD port) | **5** |
-| 34 | 3D active ragdoll | 1 | 4 | **4** |
+| 15 | Storyteller / event director | 2 | 3 | **7** |
+| 16 | Voice chat | 2 | 3 | **7** |
+| 17 | Host-validated interaction | 2 | 3 | **7** |
+| 18 | Networked physics props | 2 | 3 | **7** |
+| 19 | Achievements & stats sync | 2 | 3 | **7** |
+| 20 | Status-effect / buff framework | 2 | 3 | **7** |
+| 21 | Pooled audio engine | 2 | 3 | **7** |
+| 22 | Music director | 2 | 3 | **7** |
+| 23 | Transport abstraction & LAN | 2 | 3 | **7** |
+| 24 | Session state machine | 2 | 3 | **7** |
+| 25 | Screenshot capture | 1 | 2 | **6** |
+| 26 | Connection quality monitor | 1 | 2 | **6** |
+| 27 | Weather & day/night cycle | 1 | 2 (1 + 1 GD port) | **6** |
+| 28 | WFC GridMap level generator | 1 | 2 (1 + 1 GD port) | **6** |
+| 29 | Adaptive wave / encounter director | 2 | 4 | **6** |
+| 30 | Shader / asset warm-up | 1 | 3 | **5** |
+| 31 | HPA* pathfinding | 1 | 3 | **5** |
+| 32 | Mod loader | 1 | 3 | **5** |
+| 33 | Synchronised match-scene load | 1 | 3 | **5** |
+| 34 | Dialogue box | 1 | 3 (2 + 1 GD port) | **5** |
+| 35 | 3D active ragdoll | 1 | 4 | **4** |
 
-34 entries. One entry (the smoke harness) is scheduled out of band above; one (background
+35 entries. One entry (the smoke harness) is scheduled out of band above; one (background
 sim thread, Cost 5) is unscheduled and listed at the bottom.
 
 ### Scheduling recommendation: work the Cost 1–2 tier first
 
 The Priority ranking above stays the primary order — this is advice alongside it, not a
-replacement. But 19 of the 34 entries are Cost 3+, so following Priority strictly walks
+replacement. But 20 of the 35 entries are Cost 3+, so following Priority strictly walks
 into tangled work early (`Steam SDK wrapper` and `Log capture` are both Cost 3 and both sit
 at rank 5–6). The 15 entries at Cost 1–2 are, between them, most of the demonstrable value
 and nearly none of the risk, and several of them are prerequisites the Cost 3+ rows will
@@ -241,7 +254,7 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 
 | | |
 |---|---|
-| **Appears in** | `sundering/Autoload/Registries/` (C#) — `RegistryIndex.cs` 96 is the only file at that level; the registries live one directory down as `Registries/<Name>Registry/<Name>Registry.cs`, and there are **16**: `ActiveAbility`, `BotSkill`, `Effect`, `Enemy`, `Fracture`, `Frame`, `Grenade`, `Kit`, `Material`, `Module`, `Perk`, `Player`, `Projectile`, `Prop`, `Vegetation`, `Vfx`. Fifteen are content registries; `PlayerRegistry` is the peer table. ~11 compose the shared index. (`sundering/docs/architecture/ARCHITECTURE.md` still says "13 content registries" — it predates `ActiveAbilityRegistry` and `BotSkillRegistry`)<br>`TerryLingers/scripts/data/PropRegistry.cs` (49) + `scenes/data/NpcRegistry.tscn` + `scripts/data/DeckDataLoader.cs` (145, JSON-manifest variant)<br>`Crypticism` / `CryptidCrusaders` / `astralpath` (GD, **one lineage — counted once**) — `Autoload/registry/Registry.tscn` + `Autoload/registry/RegistryScript.gd`: an autoload *scene* carrying `@export var gameItems: Array[InventoryItemPD]`, `gamePrefabs: Array[Prefab]`, `gameEntities: Array[Entity]`, `gameArtifacts`. `astralpath` splits the same idea into `EntityRegistry.gd`, `ItemsRegistry.gd`, `PrefabRegistry.gd`, `ContinentRegistry.gd` and a `DialogueRegistry.tscn` autoload |
+| **Appears in** | `sundering/Autoload/Registries/` (C#) — `RegistryIndex.cs` 96 is the only file at that level; the registries live one directory down as `Registries/<Name>Registry/<Name>Registry.cs`, and there are **16**: `ActiveAbility`, `BotSkill`, `Effect`, `Enemy`, `Fracture`, `Frame`, `Grenade`, `Kit`, `Material`, `Module`, `Perk`, `Player`, `Projectile`, `Prop`, `Vegetation`, `Vfx`. Fifteen are content registries; `PlayerRegistry` is the peer table. ~11 compose the shared index. (`sundering/docs/architecture/ARCHITECTURE.md` still says "13 content registries" — it predates `ActiveAbilityRegistry` and `BotSkillRegistry`)<br>`TerryLingers/scripts/data/PropRegistry.cs` (49) + `scenes/data/NpcRegistry.tscn` + `scripts/data/DeckDataLoader.cs` (145, JSON-manifest variant)<br>`Crypticism` / `CryptidCrusaders` / `astralpath` (GD, **one lineage — counted once**) — `Autoload/registry/Registry.tscn` + `Autoload/registry/RegistryScript.gd`: an autoload *scene* carrying `@export var gameItems: Array[InventoryItemPD]`, `gamePrefabs: Array[Prefab]`, `gameEntities: Array[Entity]`, `gameArtifacts`. `astralpath` splits the same idea into `EntityRegistry.gd`, `ItemsRegistry.gd`, `PrefabRegistry.gd`, `ContinentRegistry.gd` — but **all four sit in `astralpath/Scripts/Resources/Defunct/`, i.e. that split was abandoned**; the live GD example is `Registry.tscn` + `RegistryScript.gd`, plus the one surviving typed variant, `Autoload/registry/DialogueRegistry.gd` (24 ln) wired as a `.tscn` autoload |
 | **Reuse** | 3 — independent. sundering's is `[Export] Array<T>` on a `.tscn` indexed by id; TerryLingers's `DeckDataLoader` is the same idea over `res://data/{category}/_manifest.json` + JSON files; the GD leg arrived at the same `@export`-array-on-an-autoload-scene shape in a different project family and a different language, with no port comment in either direction. It is the one GDScript system in the whole back-catalog that raised a scheduled entry's count |
 | **Best impl** | `sundering` — `RegistryIndex<T>` is composed rather than inherited (deliberately: Godot's source generator does not reliably support generic `Node` bases, and a serialization break would silently empty a registry), and it exposes the two-lookup discipline that matters: `Get(id)` logs and returns null for ids that may legitimately be absent (UI, network), `Require(id)` throws for ids that must exist |
 | **Coupling to cut** | `RegistryIndex.cs` itself: **none** — `using System` / `System.Collections.Generic` only, no Godot import. The cost is not in the index; it is that the module must ship the *pattern* (an abstract `IdRegistry<T>` autoload plus the `.tscn` `[Export]`-array wiring convention and the `node_paths` caveat) rather than one class, because every concrete registry is game content |
@@ -265,6 +278,13 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 > repo. Counter-argument: sundering's `ARCHITECTURE.md` §10 records that loot RNG there is
 > *non-deterministic despite `DeterministicRng` existing*, i.e. the bug this module prevents
 > has already been paid for once.
+>
+> **Overlaps the Storyteller / event director row (rank 15) — they divide as follows.**
+> `IRng.cs` + `SplitMix64Rng.cs` live inside `Shipborn.Sim/Events/` and are cited in both rows.
+> They ship **here**; the storyteller module takes a dependency on this one rather than
+> re-shipping them. That is also the argument against the "too small for a repo" objection: it
+> has a second in-house consumer already, and `IRng` is precisely the seam that consumer needs.
+> Extract this row before that one.
 
 ## Steam SDK wrapper (init, lobbies, identity, avatars, rich presence)
 
@@ -390,6 +410,44 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 > standalone repo. Worth proposing as an addition to that module instead of a 25th repo.
 
 > GDScript pass: `DynamicInputIcon.gd` (146 ln) in `Crypticism` / `CryptidCrusaders` / `astralpath` does the same job (swap prompt glyphs on device change), but it is a trimmed copy of COGITO's 308-line `addons/cogito/Components/DynamicInputIcon.gd`, sitting on the third-party `addons/input_helper` autoload. Vendored, not authored. **No Reuse increment.**
+
+## Storyteller / event director (composable rollers, cooldowns, precondition gate)
+
+| | |
+|---|---|
+| **Appears in** | `OlderProjects/UntitledSpaceGame/Shipborn.Sim/Events/` (C#) — 16 files, 1441 ln: `EventOrchestrator.cs` 326, `SimEvent.cs` 252, `SplitMix64Rng.cs` 93, `IncidentScheduler.cs` 86, `WorldSnapshot.cs` 77, `WeightedDailyRoller.cs` 74, `EventDispatcher.cs` 73, `CooldownRoller.cs` 72, `CascadeChainWalker.cs` 67, `AttentionStateDeriver.cs` 64, `IRoller.cs` 57, `ThresholdRoller.cs` 53, `IRng.cs` 47, `PlayerAttentionState.cs` 40, `EventPayload.cs` 35, `EventCategory.cs` 25 — with `Shipborn.Sim.Tests/Events/` (8 xUnit files, 1321 ln)<br>`SomeoneCameBack/scripts/event_director.gd` (GD, 846 ln) |
+| **Reuse** | 2 — independent, and they picked different scheduling strategies for the same job. UntitledSpaceGame composes `IRoller` strategies (per-tick chance behind a cooldown, per-sim-day boundary roll, world-predicate threshold) behind a global spacing counter. SomeoneCameBack draws from a shuffled deck into a discard pile and schedules 1–2 `beat_hours` per in-game day, with per-event `can_fire_*` predicates. Both fire at most one event at a time, both gate on world state before committing, and both solve repetition — one by cooldown, one by discard pile. **Read the judgment note before relying on this 2** |
+| **Best impl** | `UntitledSpaceGame`, decisively. Every file carries an `// ARCH-01: no using Godot;` header and the assembly split enforces it at compile time. The parts worth having: `IRoller` is a `bool TryRoll(IRng, ulong simTick, WorldSnapshot)` seam, so scheduling *strategy* is pluggable and each roller owns its own cooldown; `EventDispatcher.Validate` is a switch whose `_ => false` default **rejects** unrecognised kinds rather than silently accepting them, and it re-checks the precondition the orchestrator already used so target selection and validation stay independent safety nets; `EventOrchestrator.Snapshot`/`Restore` persist the RNG state *and* every per-roller cooldown keyed by roller name, so save/load does not reset the pacing; and target selection draws from the RNG **only when more than one candidate qualifies**, specifically so single-candidate scenarios stay byte-identical across a save round-trip. There is a `StorytellerSaveRoundTripTests` proving that |
+| **Coupling to cut** | 14 of the 16 files are namespace-clean. The two that are not: `EventOrchestrator` → `Shipborn.Sim.Persistence.StorytellerSaveState` (becomes a module-owned POCO), and `SimEvent` → `Shipborn.Sim.Tiles.TileCoord` (one field). The real work is neither of those: **`WorldSnapshot` is entirely Shipborn game state** — living-pawn counts per ship, working machines, low-mood pawns — and it is threaded through `IRoller`, `EventDispatcher` and `EventOrchestrator`, so it has to become a `TWorld` type parameter or an `IWorldFacts` seam across all three. `SimEventKind` / `EventCategory` are likewise Shipborn's own content enums, appearing in five files, and must become caller-supplied ids. `AttentionStateDeriver` takes five booleans named after Shipborn's `PauseMode` — a rename, not a coupling. `SimEvent` + `CascadeChainWalker` are the Phase-8 alert ring buffer that happens to be co-located here; **leave them behind**, which also disposes of the `TileCoord` reference |
+| **Cost** | 3 |
+| **Priority** | 7 — (2×2) + (6−3) |
+
+> **Overlaps the Deterministic RNG row — they divide as follows.** `IRng.cs` and
+> `SplitMix64Rng.cs` physically live in this directory and are already that row's *best impl*.
+> They ship in the RNG module; this module **depends on** it and does not re-ship them. The
+> line counts above include those two files (140 ln) for inventory honesty; this module's own
+> extractable surface is ~1,300 lines minus the ~320 of `SimEvent`/`CascadeChainWalker` left
+> behind. Extract the RNG module first — it is rank 4 anyway.
+>
+> Judgment note on the Reuse 2: the second leg is thin, and a reviewer may reasonably score it
+> 1, which would put this at Priority 6 (rank ~28) instead of 7. `event_director.gd` builds its
+> own `PanelContainer`/`Label`/`HBoxContainer` decision-card UI inline, and most of its 846
+> lines are game content (`quarrel`, `altar`, `breakdown`, `surge_active`, `fire_stores`); the
+> portable residue is maybe 100 lines of deck/beat/predicate logic. It is counted because that
+> residue *is* independently-arrived-at scheduling-and-gating, which is exactly what this row
+> is, and because its deck/discard anti-repeat is a strategy the C# leg lacks and would want as
+> a fourth `IRoller`. Nothing else in this row depends on the count.
+>
+> Cost note: the reviewer who found this entry estimated Cost 2. It is scored 3 on the design
+> doc's own wording — "*one host type that needs replacing with an interface*" is the Cost 3
+> line, and `WorldSnapshot` is exactly that, threaded through three files, alongside two content
+> enums needing the same treatment. The 1321 lines of xUnit tests pin the behaviour through that
+> refactor, which is why it is a 3 and not a 4.
+>
+> Provenance note: this entry was **missed by the Task 6 deep pass** and added during Task 7
+> review. It was a partial-read miss, not an unvisited path — the Deterministic RNG row already
+> cited `Shipborn.Sim/Events/SplitMix64Rng.cs` and `IRng.cs` by name, so the directory was
+> opened and its other 14 files were not read.
 
 ## Voice chat (positional push-to-talk, VAD, per-peer mute)
 
@@ -577,7 +635,7 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 > `WaveCompositionBuilder`, `WavePerformanceTracker`, `EnemyWaveCore`) and leave both
 > `WaveManager` and `SpawnManager` behind. Extracting `WaveManager` itself is a Cost 5.
 
-> GDScript pass — deliberately **not** counted: `SomeoneCameBack/scripts/event_director.gd` (846 ln) is a deck/discard beat scheduler that guarantees 1–2 story beats a day and owns its own decision-card panel. It paces content, but it has no points budget and no performance adaptation, which are the two things this row is actually about, and its event bodies (`fire_quarrel`, `fire_stores`, the altar/breakdown state) are game content. Likewise `Crypticism/Scripts/Managers/entity_spawn_controller.gd` (260 ln) + `spawn_points_controller.gd` (116 ln) is distance-driven ambient wildlife population, i.e. the `SpawnManager` half already listed here, not the director half. See the follow-up flagged in *Considered and rejected* → *Storyteller / incident scheduler*.
+> GDScript pass — deliberately **not** counted: `SomeoneCameBack/scripts/event_director.gd` (846 ln) is a deck/discard beat scheduler that guarantees 1–2 story beats a day and owns its own decision-card panel. It paces content, but it has no points budget and no performance adaptation, which are the two things this row is actually about, and its event bodies (`fire_quarrel`, `fire_stores`, the altar/breakdown state) are game content. Likewise `Crypticism/Scripts/Managers/entity_spawn_controller.gd` (260 ln) + `spawn_points_controller.gd` (116 ln) is distance-driven ambient wildlife population, i.e. the `SpawnManager` half already listed here, not the director half. `event_director.gd` is not unplaced, though — it is the second leg of the **Storyteller / event director** row (rank 15), which is about scheduling and precondition gating rather than budget adaptation. The two rows divide on exactly that line: *this* row is "how much to throw at the player and of what composition"; that one is "which scripted event fires next, when, and does the world permit it".
 
 ## Shader / asset warm-up (boot-time precompilation)
 
@@ -697,7 +755,7 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 - **Balance-simulation test harness** (`containment/Core.Tests/Balance/` — `IBalancePolicy` + 6 autoplay policies + `BalanceSimulationTests.cs`) — playing the game headlessly with scripted policies to check the economy is a genuinely good technique and Reuse 1. Rejected as a *module* because there is nothing to ship but an interface; it is a practice to write up, not code to extract.
 - **`InstanceLogger` as a standalone** (`TerryLingers/scripts/core/InstanceLogger.cs` 107) — folded into the log-capture entry above rather than listed separately; it solves one specific sub-problem (concurrent Godot instances sharing `user://` clobber each other's log file) that sundering's `LogAggregator` also solves via `local-pid{N}-` file naming.
 - **`DamageNumber` floating combat text** (`sundering/Scripts/UI/DamageNumbers/DamageNumber.cs` 142, `Astracide/Scripts/Misc/DamageNumber.cs` 111) — appears twice and diverged, but it is a `Label` plus a tween in both cases, and the interesting part (pooling, batching) already lives in the object-pool entry.
-- **Storyteller / incident scheduler** — *deferred for a deep read, not rejected.* `SomeoneCameBack/scripts/event_director.gd` (846 ln, GD) is a deck/discard daily-beat scheduler; `UntitledSpaceGame/Shipborn.Sim/Events/` (C#) is a much more finished version of the same idea — `EventOrchestrator`, `IncidentScheduler`, `CascadeChainWalker`, `CooldownRoller`, `WeightedDailyRoller`, `ThresholdRoller`, `AttentionStateDeriver`, `WorldSnapshot`, all engine-free in the no-`using Godot` assembly, all with xUnit tests (`Shipborn.Sim.Tests/Events/`, 6 test files). **Task 6 did not catalog it** — it surfaced only as the RNG row's `IRng.cs` neighbour — and a shallow pass cannot fairly cost a subsystem it has not read. Flagged here rather than scored, because scoring it off a directory listing would be a guess dressed as a number. Recommend a deep read of `Shipborn.Sim/Events/` before the extraction plan is written; on structure alone it looks like a Reuse 2, low-Cost entry that would rank near the top.
+- **Storyteller / incident scheduler** — **no longer deferred.** Promoted to a full scored entry during Task 7 review (*Storyteller / event director*, rank 15, Reuse 2 / Cost 3 / Priority 7) after a deep read of `UntitledSpaceGame/Shipborn.Sim/Events/`. Kept as a pointer here because the earlier draft of this file deferred it in this section.
 - **Voxel / clipmap terrain streaming** (`UntitledSim/extension/src/` — ~40 C++ files: `clipmap_renderer`, `region_manager`, `terrain_region`, `heightmap_sampler`, `cave_field`, `edit_store`, `ownership_field`, `noise_pipeline` over FastNoise2, `chunk_task_manager`, `mesh_upload_queue`) — substantial, finished, and covered by ~55 headless `.gd` smoke and diagnostic scripts. Rejected as a *module* on language scope: the design doc's language row is "C# core", a GDExtension ships as per-platform compiled binaries the module contract has no story for, and Reuse is 1. Its threading half is recorded as a third leg of the unscheduled background-sim row above.
 - **COGITO-derived subsystems** (`EasyMenus`, `InventoryPD`, `QuestSystemPD`, `SceneManagement`, `DynamicFootstepSystem`, `Components/Interactions/`, `DynamicInputIcon`, `ShaderPrecompiler`/`ShaderSpace`) — present in up to four GDScript projects each, which is why they are named here rather than silently dropped: they are vendored copies of Philip Drobar's MIT COGITO template (`OlderProjects/Cogito/`), trimmed. Not the author's work, so not extractable as this library's modules. If any of them is wanted, the answer is to depend on COGITO, not to re-ship it.
 - **GDScript utility grab-bags** (`GlobalVars.gd`, `Utilities.gd`/`CommonUtils`, `StringWizard.gd`, `GlobalEventBus.gd`, `GlobalDamageTypes.gd` across Lineage A and B) — the recurring "one autoload of loose helpers" pattern. Real reuse, but by definition no coherent module boundary; `GlobalDamageTypes` in particular is the same residue the damage-routing reject above already describes.
