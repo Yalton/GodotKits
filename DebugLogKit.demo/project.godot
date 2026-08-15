@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+config/name="DebugLogKit Demo"
+run/main_scene="res://Demo.tscn"
+config/features=PackedStringArray("4.6", "C#", "Forward Plus")
+
+[autoload]
+DebugLogger="*res://addons/DebugLogKit/DebugLogger.cs"
+
+[dotnet]
+project/assembly_name="DebugLogKit.demo"
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/DebugLogKit/plugin.cfg")
