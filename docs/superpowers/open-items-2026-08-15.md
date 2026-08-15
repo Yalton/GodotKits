@@ -86,3 +86,34 @@ until the human decides.**
   content registries"; there are 16 (`ActiveAbilityRegistry` and
   `BotSkillRegistry` are the ones missing from the doc). Host-project doc
   staleness, noted by the catalog, not a catalog defect.
+
+## Residual from the final review — surfaced, not fixed
+
+**R-1. Other catalog rows may carry the same dependency framing that F-1 fixed.**
+The final fix wave corrected two rows (Deterministic RNG, rank 4; Storyteller,
+rank 15) that told the next planner one module should *depend on* another —
+contradicting the spec's flat, zero-dependency rule. The scoped re-review then
+noted that several other rows use similar language, and flagged it rather than
+looping on it.
+
+On inspection most are fine and should be left alone — they *describe* coupling
+that exists in the host code today, which is exactly what a "Coupling to cut"
+cell is for, and several already offer the compliant alternative (e.g. the
+connection-quality row: "a hard dependency on the network-clock module, so these
+two extract together **or the monitor takes an `IProbeSource`**"). The Steam row
+is also correct: it names an external GDExtension dependency and says to "ship
+the dynamic-dispatch wrapper and a version note, not the dependency."
+
+A few lean closer to prescribing an inter-module dependency and are worth a
+second look when someone next edits the catalog:
+
+- the music-director row — "either depends on the audio module or takes an
+  `IAudioSink`"
+- the connection-quality-monitor row — the "extract together" option
+- the dialogue row — "`DialogueRegistry` … is a dependency rather than a
+  coupling"
+- the mod-loader row — `ModRegistrar` "depends on" the concrete registries
+
+None blocks anything. The rule to apply if you do revisit them: under this
+spec the answer to a shared helper is duplication, the same rule that gives
+every module its own `Log.cs`.
