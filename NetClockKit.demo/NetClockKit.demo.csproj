@@ -1,0 +1,28 @@
+<Project Sdk="Godot.NET.Sdk/4.6.0">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>NetClockKitDemo</RootNamespace>
+    <!-- AssemblyName defaults to the .csproj filename ("NetClockKit.demo"),
+         which project.godot's [dotnet] project/assembly_name must match
+         exactly: Godot's runtime loads the game assembly by that name (else
+         it fails to instantiate ANY script, not just this module's, with a
+         misleading "class could not be found" error), and Godot's own
+         export-release pipeline invokes "dotnet publish (assembly_name).csproj"
+         literally, so the .csproj filename and assembly_name must be the same
+         string. No explicit override needed as long as both stay in sync. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- addons/NetClockKit is a symlink to ../NetClockKit. MSBuild's globber
+         (default items and an explicit wildcard alike) refuses to enumerate
+         *into* a symlinked directory on this SDK, regardless of where the link
+         points, so a plain "addons/NetClockKit/**/*.cs" Include silently
+         resolves to zero files. Enumerate the real (non-symlinked) path
+         instead — globs there work fine and auto-pick-up new module files —
+         then rewrite each resulting item's path back onto the symlinked
+         "addons/..." location so it lines up with the res:// path Godot
+         resolves the script at. -->
+    <_NetClockKitRealFiles Include="../NetClockKit/**/*.cs" />
+    <Compile Include="@(_NetClockKitRealFiles->'addons/NetClockKit/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </ItemGroup>
+</Project>
