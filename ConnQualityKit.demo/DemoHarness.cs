@@ -81,13 +81,17 @@ public partial class DemoHarness : Node
             Check("an unknown peer returns a defined health",
                 System.Enum.IsDefined(typeof(ConnectionHealth), m.ForPeer(12345).Health));
 
-            // Offline-peer trap coverage: Godot 4.6 auto-attaches an
-            // OfflineMultiplayerPeer, so _Process must not treat that stub as a
-            // live session. Calling the public override directly (no engine
-            // tick needed) and confirming no phantom peer-table entries appear
-            // demonstrates the HasRealPeer() guard actually gates the update.
+            // General regression coverage, NOT a covering assertion for the
+            // HasRealPeer() offline-peer fix: verified (by temporarily
+            // reverting _Process to the buggy Multiplayer.HasMultiplayerPeer()
+            // check and re-running this smoke suite) that this still passes
+            // either way, because Recalculate()'s own Multiplayer.IsServer()
+            // early-return already keeps the peer table empty offline,
+            // regardless of which check gates _Process. The HasRealPeer() fix
+            // is still correct (see README/report), it just has no dedicated
+            // covering assertion in this single-instance headless demo.
             m._Process(0.6);
-            Check("offline _Process does not fabricate peer-quality entries",
+            Check("offline _Process leaves the peer table empty",
                 m.PeerQuality.Count == 0);
 
             m.Reset();
