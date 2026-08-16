@@ -152,3 +152,36 @@ disclosed-and-defensible, not oversights)
   never unsubscribes its `CaptureAttempted`/`VisibilityChanged` lambdas.
   Harmless in the demo itself; noted as a bad pattern to copy if this demo is
   ever used as a template for a new module's harness.
+
+## Parked with a ruling — found by the final scoped re-review
+
+**W2-P. `CursorKit/README.md:72-73` contradicts its own code on the exact point the fix changed.**
+
+The README still reads *"`Pop()` on an empty stack is guarded. It logs `GD.PushError`…"* — but `InputModeManager.cs:87` now logs through `Log.Warning`, i.e. Warning level, not Error. The fix commit touched only `InputModeManager.cs`; the README was never updated.
+
+This is not cosmetic. The whole justification for that change was to stop a host's
+error-log monitoring flagging a tolerated no-op as ERROR — and the README, which
+this library treats as the authoritative porting-caveats document, still tells an
+integrator it is Error-level. (Line 80's `GD.PushWarning` claim for the drift case
+remains accurate, since `Log.Warning` calls `GD.PushWarning` internally; only the
+`:72-73` line is false.)
+
+**Ruling: parked, not fixed.** The process allows exactly one fix wave after the
+final review, and it was spent on the two blocking items plus ten others. This is a
+one-line documentation correction with no functional or safety consequence, and the
+code is right — only the prose is stale. Cost if wrong: an integrator reads the
+wrong severity and over-alerts on a no-op the module explicitly tolerates. Fix
+whenever `CursorKit` is next touched.
+
+## Verified numbers, for the record
+
+The library's true assertion total is **199** across eighteen modules, not the 209
+the final whole-branch review stated — that figure was its own arithmetic slip. The
+fix wave flagged the mismatch and deliberately did **not** reconcile it, since no
+assertion was added or removed by its pass; the controller and the scoped re-review
+each summed the eighteen per-module totals independently and both got 199.
+
+Per-module: InputRemapKit 11, SettingsKit 9, TransitionKit 7, DevConsoleKit 6,
+DebugLogKit 6, SmokeKit 7, RngKit 12, NetClockKit 18, CrashKit 7, PerfKit 8,
+RpcGuardKit 22, PoolKit 11, CursorKit 8, ScreenshotKit 9, BuildIdKit 9,
+ConnQualityKit 15, ChatKit 16, RegistryKit 18.
