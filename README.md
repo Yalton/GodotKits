@@ -1,7 +1,7 @@
 # GodotKits
 
 A library of portable systems for Godot 4 / C#, extracted from shipped game
-projects. Twenty-five modules, each its own repository, each installable into a
+projects. Twenty-seven modules, each its own repository, each installable into a
 project by copying one folder.
 
 Every module follows the same contract:
@@ -14,7 +14,7 @@ Every module follows the same contract:
   and `using <Name>Kit;` always line up.
 - **No hardcoded `res://` or `user://` paths.**
 - **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
-  consumer can retarget the module's output by editing one small file. Eleven
+  consumer can retarget the module's output by editing one small file. Thirteen
   modules log nothing and ship no shim; each says so in its README.
 - **A README** with purpose, file table, setup, API and porting caveats —
   including what was deliberately left behind or changed during extraction.
@@ -23,6 +23,7 @@ Every module follows the same contract:
 
 | Module | What it does |
 |--------|--------------|
+| [AbilityKit](https://repo.billbert.co/yalt/AbilityKit) | Slot-based ability state — cooldowns, cast gating, charge-up, continuous streams |
 | [BuildIdKit](https://repo.billbert.co/yalt/BuildIdKit) | Build identity, protocol handshake and build overlay |
 | [ChatKit](https://repo.billbert.co/yalt/ChatKit) | Networked text chat with rate limiting and input suppression |
 | [ConnQualityKit](https://repo.billbert.co/yalt/ConnQualityKit) | Connection quality monitor — ping, jitter, packet loss |
@@ -46,6 +47,7 @@ Every module follows the same contract:
 | [ScreenshotKit](https://repo.billbert.co/yalt/ScreenshotKit) | Screenshot capture |
 | [SettingsKit](https://repo.billbert.co/yalt/SettingsKit) | Persisted game settings with change signals |
 | [SmokeKit](https://repo.billbert.co/yalt/SmokeKit) | Headless smoke-test harness |
+| [StatKit](https://repo.billbert.co/yalt/StatKit) | Stat modifiers — flat and percentage folding, timed expiry, removal by source |
 | [StatusKit](https://repo.billbert.co/yalt/StatusKit) | Element-vs-element status interaction — cancellation, amplification, cooldown lanes |
 | [TransitionKit](https://repo.billbert.co/yalt/TransitionKit) | Scene transition manager |
 
@@ -95,11 +97,11 @@ tools/verify-library.sh
 
 Three checks, in increasing order of what they prove: every demo's smoke
 gate exits 0; no module's C# references another module's namespace; and all
-twenty-five modules compile together against Godot and System alone, which is
+twenty-seven modules compile together against Godot and System alone, which is
 what proves nothing reaches back into a host project. The script discovers
 modules itself, so a new one needs no edit here.
 
-Current: **466 assertions across 25 modules**, coupling clean, single-assembly
+Current: **555 assertions across 27 modules**, coupling clean, single-assembly
 build clean.
 
 ## Also here
@@ -110,9 +112,9 @@ build clean.
   Eighteen are done; the rest are the backlog.
 - **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
   because it subtracts cost and every large system therefore lost to every small
-  one. Seventeen candidates tiered by seam cleanliness instead. Seven are done —
-  all of Tier A (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`) plus
-  `DamageBusKit`, `InteractKit` and `ProcGenItemKit` from Tier B.
+  one. Seventeen candidates tiered by seam cleanliness instead. Nine are done — all of
+  Tier A (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`) plus `DamageBusKit`,
+  `InteractKit`, `ProcGenItemKit`, `StatKit` and `AbilityKit` from Tier B.
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever

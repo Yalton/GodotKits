@@ -163,10 +163,10 @@ those are round-state reads they become a small injected context interface.
 
 ---
 
-# Tier B — three extracted (Wave 4), five remaining
+# Tier B — five extracted, three remaining
 
-`DamageBusKit` (B1), `InteractKit` (B5) and `ProcGenItemKit` (B2) shipped — 112
-assertions between them.
+`DamageBusKit` (B1), `InteractKit` (B5) and `ProcGenItemKit` (B2) shipped in Wave
+4; `StatKit` (B4) and `AbilityKit` (B3) in Wave 5. 201 assertions between them.
 
 **What Tier B taught, beyond Tier A's lessons:**
 
@@ -195,6 +195,8 @@ The original assessments follow, unchanged.
 | `DamageBusKit` | Astracide `Autoload/DamageBus.cs` | 43 |
 | `InteractKit` | TerryLingers + BrutalArena + Astracide | 40 |
 | `ProcGenItemKit` | Astracide `ModuleGeneration/` | 29 |
+| `StatKit` | Astracide `Components/StatManager/` | 35 |
+| `AbilityKit` | Astracide `Subsystems/AbilitySystem/` | 54 |
 
 ---
 
@@ -448,12 +450,17 @@ vocabulary: damage, status, loot, perks.
 **Wave 4 took B1, B5 and B2** — the three systems named in the original request:
 damage buses, interaction systems, upgrade systems.
 
-**Remaining in Tier B:** `AbilityKit` (B3), `StatKit` (B4), `EncounterKit` (B6),
-`RunSaveKit` (B7) and `ShopKit` (B8).
+**Remaining in Tier B:** `EncounterKit` (B6), `RunSaveKit` (B7), `ShopKit` (B8).
 
-**Recommended next:** `StatKit` (B4), then `AbilityKit` (B3). B4 is small and
-its stat-folding is a dependency of the ability system's cost and cooldown
-scaling, so doing it first means B3 has somewhere to put those. Leave
-`EncounterKit` (B6) until last of the interesting ones — `GameManager×102` is
-the highest coupling count in this file and, on Wave 4's evidence, the estimate
-is more likely low than high.
+**Recommended next:** `RunSaveKit` (B7) — but read its warning first: the source
+sits beside a hardcoded `ENCRYPTION_KEY` in `StatTracker.cs:14` that must not
+travel, and rotating it is a separate job.
+
+`EncounterKit` (B6) is the last genuinely interesting row and the most expensive:
+`GameManager×102` is the highest coupling count in this file, and on Waves 4 and 5
+the estimates ran low every time. `ShopKit` (B8) was called the weakest Tier B row
+when it was written and nothing since has argued otherwise — three unrelated
+economies with little shared shape.
+
+After Tier B, the remaining work is Tier C plus the two GDScript hand-ports in
+`CATALOG.md` (weather/day-night, WFC GridMap), which are a different kind of job.

@@ -73,3 +73,9 @@
 [submodule "ProcGenItemKit"]
 	path = ProcGenItemKit
 	url = git@repo.billbert.co:yalt/ProcGenItemKit.git
+[submodule "StatKit"]
+	path = StatKit
+	url = git@repo.billbert.co:yalt/StatKit.git
+[submodule "AbilityKit"]
+	path = AbilityKit
+	url = git@repo.billbert.co:yalt/AbilityKit.git
