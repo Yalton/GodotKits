@@ -61,11 +61,12 @@ pushed to GitHub.
 
 Branches were normalised to `main` across every module.
 
-**Still outstanding from D-1's original purpose:** the `## Shipping as a submodule`
-section that every README wanted. The URLs exist now, so it is unblocked, but only
-the newer modules' READMEs document installation. The five Wave 0 ones still carry
-*wrong* instructions — three hardcode the stale GitHub remote, two tell you to
-`git init` a repo that already exists.
+**D-1's original purpose is now complete too.** Every one of the 29 READMEs has an
+`## Install` section carrying its real Gitea URL, covering the submodule route, the
+plain-copy route, and the already-committed-inline case that makes `git submodule
+add` refuse. The five Wave 0 READMEs' wrong instructions — three hardcoding the
+stale GitHub remote, two saying to `git init` a repo that already existed — are
+gone.
 
 ### D-4 — `NetClockKit`'s scheduler runs on local time in single-player. **Done.**
 
