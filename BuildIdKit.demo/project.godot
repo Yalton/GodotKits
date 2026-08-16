@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+
+config/name="BuildIdKit Demo"
+run/main_scene="res://Demo.tscn"
+config/features=PackedStringArray("4.6", "C#", "Forward Plus")
+config/version="0.1.0"
+
+[dotnet]
+
+project/assembly_name="BuildIdKit.demo"
