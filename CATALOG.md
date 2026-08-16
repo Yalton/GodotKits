@@ -639,7 +639,7 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 | **Cost** | 2 |
 | **Priority** | 6 — (1×2) + (6−2) |
 
-## Weather, season and day/night cycle director (GD)
+## Weather, season and day/night cycle director (GD) — ✅ EXTRACTED as `WeatherKit` (Wave 8)
 
 | | |
 |---|---|
@@ -659,7 +659,7 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 > demo project supplying throwaway particles. That is still worth having, but do not expect
 > rain to come out of the box.
 
-## Wave-function-collapse GridMap level generator (GD, `@tool`)
+## Wave-function-collapse GridMap level generator (GD, `@tool`) — ✅ EXTRACTED as `WfcKit` (Wave 8)
 
 | | |
 |---|---|

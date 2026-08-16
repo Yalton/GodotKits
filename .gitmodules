@@ -94,3 +94,9 @@
 [submodule "PhysPropKit"]
 	path = PhysPropKit
 	url = git@repo.billbert.co:yalt/PhysPropKit.git
+[submodule "WfcKit"]
+	path = WfcKit
+	url = git@repo.billbert.co:yalt/WfcKit.git
+[submodule "WeatherKit"]
+	path = WeatherKit
+	url = git@repo.billbert.co:yalt/WeatherKit.git
