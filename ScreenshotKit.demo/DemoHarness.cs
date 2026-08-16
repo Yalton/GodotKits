@@ -66,6 +66,30 @@ public partial class DemoHarness : Node
             await ToSignal(GetTree().CreateTimer(1.7), SceneTreeTimer.SignalName.Timeout);
             Check("a second capture restarts the hide countdown instead of the first timer cutting it short",
                 s.ToastLabel != null && s.ToastLabel.Visible);
+
+            // Ordering proof: the capture must be attempted before the toast is shown, so the
+            // toast never appears in the shot. CaptureNow() runs synchronously start-to-finish,
+            // so a black-box check on its return value or final state can't tell "capture then
+            // toast" apart from a swapped "toast then capture" — both leave identical external
+            // state in this always-fails-headless environment. CaptureAttempted (an internal
+            // testability seam, not part of the module's host-facing API) fires the instant the
+            // capture is attempted; VisibilityChanged (a stock CanvasItem signal) fires the
+            // instant the toast becomes visible. Force the toast hidden first so the upcoming
+            // show is a real false->true transition the signal will actually fire for.
+            bool captureAttemptedFlag = false;
+            bool toastShownAfterCapture = false;
+            if (s.ToastLabel != null)
+            {
+                s.ToastLabel.Visible = false;
+                s.CaptureAttempted += () => captureAttemptedFlag = true;
+                s.ToastLabel.VisibilityChanged += () =>
+                {
+                    if (s.ToastLabel.Visible) toastShownAfterCapture = captureAttemptedFlag;
+                };
+            }
+            s.CaptureNow();
+            Check("the capture is attempted before the toast is shown",
+                toastShownAfterCapture);
         }
 
         GD.Print($"SMOKE-SUMMARY: {_passed}/{_total}");
