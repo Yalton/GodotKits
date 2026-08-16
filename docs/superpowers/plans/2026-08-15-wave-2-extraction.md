@@ -419,9 +419,10 @@ public partial class DemoHarness : Node
             Check("the toast starts hidden",
                 s.ToastLabel != null && !s.ToastLabel.Visible);
 
-            // Render at least one frame before capturing — a viewport texture
-            // does not exist until the first frame has been drawn.
-            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            // Wait a frame before capturing, matching realistic usage (call sites triggered
+            // from _Input fire after the tree is already running). FramePostDraw never fires
+            // on a headless build, so the harness waits on SceneTree.ProcessFrame instead.
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
             string path = s.CaptureNow();
 

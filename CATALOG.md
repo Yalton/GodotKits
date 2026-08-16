@@ -22,6 +22,22 @@ C#-first, so a GDScript best-impl means a hand rewrite, not a copy.
 **Priority** = `(Reuse × 2) + (6 − Cost)`. The arithmetic is shown in every cell. The score
 is a sorting aid, not an authority; rows where the number disagrees with judgment say so.
 
+**"Coupling to cut" cells are a planning aid, not an exhaustive list.** They were built
+from name-based greps — `X.Instance`, `res://`, `GetNode("/root/…")` — which catch the
+common shapes but not the category. Five of Wave 2's seven tasks found their row's cell
+incomplete once the source file was actually ported, each in a different shape a grep
+does not enumerate: a static call on a global-namespace host type (`DebugLogger.Info`,
+no `.Instance`), a type reference to a host enum (not a value, so no `.Instance` hit
+either), a hardcoded `user://` path buried mid-method rather than declared near the top,
+and — twice — a reference to a type that turned out to already be another shipped
+module's source (`RpcSecurity`, ported once into `RpcGuardKit` and then, independently,
+found and duplicated again by two more Wave 2 tasks). The real defect class a row's
+coupling list is trying to name is "any reference to anything the host defines or that
+another module already ships" — no name-based grep can enumerate that ahead of time. The
+reliable detector is the standalone demo build: a module still referencing a host type
+simply fails to compile in its own demo. Treat every "Coupling to cut" cell as a
+starting point to verify against that build, not a completed audit.
+
 ### Lineage facts that govern the counts
 
 Stated once here rather than repeated in every row. All but one of them exist to collapse a
@@ -139,6 +155,24 @@ Recorded here so a future wave doesn't re-rank rows that are already done.
 | `NetClockKit` | Synchronized network clock, tick and timers |
 | `CrashKit` | Crash handler, freeze watchdog and crash reports |
 | `SmokeKit` | the out-of-band headless smoke-test harness framework (see "Build this first" below) |
+
+---
+
+## Already extracted in Wave 2
+
+Not re-proposed. Seven more completed rows shipped in `Modules/<Name>Kit/` (six new modules
+plus one extension of an existing one), joining Wave 0's five and Wave 1's seven. Recorded
+here so a future wave doesn't re-rank rows that are already done.
+
+| Module | Catalog row it fills |
+|---|---|
+| `InputRemapKit` (extended, not a new repo) | Input device tracker (keyboard/mouse vs gamepad) — folded into the existing module per that row's judgment note |
+| `CursorKit` | Cursor / input-mode ownership stack |
+| `ScreenshotKit` | Screenshot capture |
+| `BuildIdKit` | Build identity, protocol handshake and build overlay |
+| `ConnQualityKit` | Connection quality monitor |
+| `ChatKit` | Text chat |
+| `RegistryKit` | Content registry (id → authored `.tres`, editor-populated) |
 
 ---
 
@@ -273,8 +307,8 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 |---|---|
 | **Appears in** | `sundering/Autoload/Registries/` (C#) — `RegistryIndex.cs` 96 is the only file at that level; the registries live one directory down as `Registries/<Name>Registry/<Name>Registry.cs`, and there are **16**: `ActiveAbility`, `BotSkill`, `Effect`, `Enemy`, `Fracture`, `Frame`, `Grenade`, `Kit`, `Material`, `Module`, `Perk`, `Player`, `Projectile`, `Prop`, `Vegetation`, `Vfx`. Fifteen are content registries; `PlayerRegistry` is the peer table. ~11 compose the shared index. (`sundering/docs/architecture/ARCHITECTURE.md` still says "13 content registries" — it predates `ActiveAbilityRegistry` and `BotSkillRegistry`)<br>`TerryLingers/scripts/data/PropRegistry.cs` (49) + `scenes/data/NpcRegistry.tscn` + `scripts/data/DeckDataLoader.cs` (145, JSON-manifest variant)<br>`Crypticism` / `CryptidCrusaders` / `astralpath` (GD, **one lineage — counted once**) — `Autoload/registry/Registry.tscn` + `Autoload/registry/RegistryScript.gd`: an autoload *scene* carrying `@export var gameItems: Array[InventoryItemPD]`, `gamePrefabs: Array[Prefab]`, `gameEntities: Array[Entity]`, `gameArtifacts`. `astralpath` splits the same idea into `EntityRegistry.gd`, `ItemsRegistry.gd`, `PrefabRegistry.gd`, `ContinentRegistry.gd` — but **all four sit in `astralpath/Scripts/Resources/Defunct/`, i.e. that split was abandoned**; the live GD example is `Registry.tscn` + `RegistryScript.gd`, plus the one surviving typed variant, `Autoload/registry/DialogueRegistry.gd` (24 ln) wired as a `.tscn` autoload |
 | **Reuse** | 3 — independent. sundering's is `[Export] Array<T>` on a `.tscn` indexed by id; TerryLingers's `DeckDataLoader` is the same idea over `res://data/{category}/_manifest.json` + JSON files; the GD leg arrived at the same `@export`-array-on-an-autoload-scene shape in a different project family and a different language, with no port comment in either direction. It is the one GDScript system in the whole back-catalog that raised a scheduled entry's count |
-| **Best impl** | `sundering` — `RegistryIndex<T>` is composed rather than inherited (deliberately: Godot's source generator does not reliably support generic `Node` bases, and a serialization break would silently empty a registry), and it exposes the two-lookup discipline that matters: `Get(id)` logs and returns null for ids that may legitimately be absent (UI, network), `Require(id)` throws for ids that must exist |
-| **Coupling to cut** | `RegistryIndex.cs` itself: **none** — `using System` / `System.Collections.Generic` only, no Godot import. The cost is not in the index; it is that the module must ship the *pattern* (an abstract `IdRegistry<T>` autoload plus the `.tscn` `[Export]`-array wiring convention and the `node_paths` caveat) rather than one class, because every concrete registry is game content |
+| **Best impl** | `sundering` — `RegistryIndex<T>` is composed rather than inherited (deliberately: Godot's source generator does not reliably support generic `Node` bases, and a serialization break would silently empty a registry), and it exposes the two-lookup discipline that matters: `Get(id)` logs and returns null for ids that may legitimately be absent (UI, network), `Require(id)` throws for ids that must exist. **Superseded for Godot 4.6, composition-over-inheritance choice kept anyway.** This rationale predates the [MustBeVariant] fix: Wave 2 Task 7 shipped `IdRegistry<[MustBeVariant] T> : Node` as a genuine generic `Node` base, working end-to-end in `RegistryKit`. It failed `GD0302` until `[MustBeVariant]` was added to the type parameter, then compiled and worked completely — so "the source generator does not reliably support generic `Node` bases" is no longer true as stated for 4.6; it needed one specific annotation, not composition. This note is kept rather than deleted because it explains why sundering's own code (predating this fix, or predating the discovery of it) looks the way it does. See `RegistryKit/IdRegistry.cs` for the working generic-base form. |
+| **Coupling to cut** | `RegistryIndex.cs:82,85` call `DebugLogger.Debug` / `.Error` (static calls on a global-namespace host type — missed on the first grep pass, same shape as the input-device-tracker row above; found when Wave 2 Task 7 actually ported this file). Otherwise `using System` / `System.Collections.Generic` only, no Godot import. The cost is not in the index; it is that the module must ship the *pattern* (an abstract `IdRegistry<T>` autoload plus the `.tscn` `[Export]`-array wiring convention and the `node_paths` caveat) rather than one class, because every concrete registry is game content |
 | **Cost** | 2 — but see the judgment note; expect it to behave like a 3 |
 | **Priority** | 10 — (3×2) + (6−2) |
 
@@ -422,12 +456,14 @@ the device tracker, in particular) rather than shipped as repos; each of their r
 | **Appears in** | `sundering/Autoload/InputDeviceTracker.cs` (C#, 67 ln) |
 | **Reuse** | 1 |
 | **Best impl** | `sundering` — only implementation. Single source of truth for "which device did the player last use", emitting `DeviceChanged` so prompt glyphs and aim-assist behaviour can subscribe rather than each polling `Input` |
-| **Coupling to cut** | **None.** `using Godot;` only; no `.Instance`, no `res://`, no autoload lookups |
+| **Coupling to cut** | `DebugLogger.RegisterModule` / `.Info` (a static call on a global-namespace host type — not `.Instance`, so it was missed on the first grep pass; found when Wave 2 Task 1 actually folded this source into `InputRemapKit`). Otherwise: no `.Instance`, no `res://`, no autoload lookups |
 | **Cost** | 1 |
 | **Priority** | 7 — (1×2) + (6−1) |
 
 > Judgment note: a natural companion to the already-extracted `InputRemapKit` rather than a
 > standalone repo. Worth proposing as an addition to that module instead of a 25th repo.
+> **Wave 2 confirmed this**: Task 1 folded it into `InputRemapKit` rather than shipping a
+> new repo. See "Already extracted in Wave 2" below.
 
 > GDScript pass: `DynamicInputIcon.gd` (146 ln) in `Crypticism` / `CryptidCrusaders` / `astralpath` does the same job (swap prompt glyphs on device change), but it is a trimmed copy of COGITO's 308-line `addons/cogito/Components/DynamicInputIcon.gd`, sitting on the third-party `addons/input_helper` autoload. Vendored, not authored. **No Reuse increment.**
 
