@@ -417,7 +417,7 @@ public partial class DemoHarness : Node
                 s.ToastLabel != null);
 
             Check("the toast starts hidden",
-                s.ToastLabel == null || !s.ToastLabel.Visible);
+                s.ToastLabel != null && !s.ToastLabel.Visible);
 
             // Render at least one frame before capturing — a viewport texture
             // does not exist until the first frame has been drawn.
