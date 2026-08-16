@@ -161,10 +161,10 @@ human reliably performs.
 
 ## Minor, genuinely still open
 
-- **`SmokeKit`'s doc comments cite tools that do not exist for a consumer** —
-  `tools/run-smoke`, `tools/run-combos`, `ComboSimHarness` at
-  `SmokeHarness.cs:20-22` and `Smoke.cs:49`. These are XML doc comments, so
-  they surface in IDE tooltips. Four lines.
+Both remaining items are cosmetic. The third — `SmokeKit`'s doc comments citing
+host tools a consumer does not have — was fixed, since a wrong statement in
+shipped documentation is a different class of problem from an untidy one.
+
 - **`DevConsoleKit`'s "Enabling / security" README paragraph is dense** — it is
   also the most precise text in that README (it distinguishes gating execution
   from gating registration), so reformat rather than trim.
