@@ -52,3 +52,15 @@
 [submodule "TransitionKit"]
 	path = TransitionKit
 	url = git@repo.billbert.co:yalt/TransitionKit.git
+[submodule "DamageKit"]
+	path = DamageKit
+	url = git@repo.billbert.co:yalt/DamageKit.git
+[submodule "StatusKit"]
+	path = StatusKit
+	url = git@repo.billbert.co:yalt/StatusKit.git
+[submodule "LootKit"]
+	path = LootKit
+	url = git@repo.billbert.co:yalt/LootKit.git
+[submodule "PerkKit"]
+	path = PerkKit
+	url = git@repo.billbert.co:yalt/PerkKit.git

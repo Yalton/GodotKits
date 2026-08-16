@@ -1,7 +1,7 @@
 # GodotKits
 
 A library of portable systems for Godot 4 / C#, extracted from shipped game
-projects. Eighteen modules, each its own repository, each installable into a
+projects. Twenty-two modules, each its own repository, each installable into a
 project by copying one folder.
 
 Every module follows the same contract:
@@ -14,7 +14,7 @@ Every module follows the same contract:
   and `using <Name>Kit;` always line up.
 - **No hardcoded `res://` or `user://` paths.**
 - **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
-  consumer can retarget the module's output by editing one small file. Four
+  consumer can retarget the module's output by editing one small file. Eight
   modules log nothing and ship no shim; each says so in its README.
 - **A README** with purpose, file table, setup, API and porting caveats —
   including what was deliberately left behind or changed during extraction.
@@ -28,11 +28,14 @@ Every module follows the same contract:
 | [ConnQualityKit](https://repo.billbert.co/yalt/ConnQualityKit) | Connection quality monitor — ping, jitter, packet loss |
 | [CrashKit](https://repo.billbert.co/yalt/CrashKit) | Crash handler, freeze watchdog and crash reports |
 | [CursorKit](https://repo.billbert.co/yalt/CursorKit) | Cursor / input-mode ownership stack |
+| [DamageKit](https://repo.billbert.co/yalt/DamageKit) | Part-based damage resolution — part graphs, dismemberment, poise, impact damage |
 | [DebugLogKit](https://repo.billbert.co/yalt/DebugLogKit) | Per-module debug logging with editor toggles |
 | [DevConsoleKit](https://repo.billbert.co/yalt/DevConsoleKit) | In-game developer console with a command registry |
 | [InputRemapKit](https://repo.billbert.co/yalt/InputRemapKit) | Input remapping and keyboard/gamepad device tracking |
+| [LootKit](https://repo.billbert.co/yalt/LootKit) | Weighted drop tables — proportional and inverse-cost selection, inventory-cap rules |
 | [NetClockKit](https://repo.billbert.co/yalt/NetClockKit) | NTP-style synchronized network clock, ticks and timers |
 | [PerfKit](https://repo.billbert.co/yalt/PerfKit) | Frame-time and performance telemetry |
+| [PerkKit](https://repo.billbert.co/yalt/PerkKit) | Reactive perk decision policies — proc gating, fractional accrual, on-kill rewards |
 | [PoolKit](https://repo.billbert.co/yalt/PoolKit) | Object pooling |
 | [RegistryKit](https://repo.billbert.co/yalt/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
 | [RngKit](https://repo.billbert.co/yalt/RngKit) | Deterministic, seedable RNG streams |
@@ -40,6 +43,7 @@ Every module follows the same contract:
 | [ScreenshotKit](https://repo.billbert.co/yalt/ScreenshotKit) | Screenshot capture |
 | [SettingsKit](https://repo.billbert.co/yalt/SettingsKit) | Persisted game settings with change signals |
 | [SmokeKit](https://repo.billbert.co/yalt/SmokeKit) | Headless smoke-test harness |
+| [StatusKit](https://repo.billbert.co/yalt/StatusKit) | Element-vs-element status interaction — cancellation, amplification, cooldown lanes |
 | [TransitionKit](https://repo.billbert.co/yalt/TransitionKit) | Scene transition manager |
 
 ## Using one module
@@ -88,19 +92,24 @@ tools/verify-library.sh
 
 Three checks, in increasing order of what they prove: every demo's smoke
 gate exits 0; no module's C# references another module's namespace; and all
-eighteen modules compile together against Godot and System alone, which is
+twenty-two modules compile together against Godot and System alone, which is
 what proves nothing reaches back into a host project. The script discovers
 modules itself, so a new one needs no edit here.
 
-Current: **208 assertions across 18 modules**, coupling clean, single-assembly
+Current: **354 assertions across 22 modules**, coupling clean, single-assembly
 build clean.
 
 ## Also here
 
-- **`CATALOG.md`** — the ranked extraction catalog. Thirty-five candidates
-  surveyed across the game projects these modules came from, scored
-  `Priority = (Reuse × 2) + (6 − Cost)`, with the coupling each would need
-  cut. Eighteen are done; the rest are the backlog.
+- **`CATALOG.md`** — the infrastructure extraction catalog. Thirty-five
+  candidates surveyed across the game projects these modules came from, scored
+  `Priority = (Reuse × 2) + (6 − Cost)`, with the coupling each would need cut.
+  Eighteen are done; the rest are the backlog.
+- **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
+  because it subtracts cost and every large system therefore lost to every small
+  one. Seventeen candidates tiered by seam cleanliness instead. Four are done
+  (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`); the rest is where the
+  interesting work is.
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever

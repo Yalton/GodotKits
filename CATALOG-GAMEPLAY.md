@@ -43,7 +43,52 @@ the counts that mean real work.
 
 ---
 
-# Tier A — extract next: the seam already exists
+# Tier A — ✅ EXTRACTED (Wave 3)
+
+All four shipped as `DamageKit`, `StatusKit`, `LootKit` and `PerkKit` — 146
+assertions between them, all four gates green, no cross-module coupling, and the
+whole library still compiles as one zero-dependency assembly.
+
+**What the extraction taught, and what to carry into Tier B:**
+
+- **The coupling counts below undercounted every single row.** `DamageKit`'s
+  `DamageQueries` named `NetworkEnemy` directly; `StatusKit` pulled in
+  `ActiveEffect`, an `Element` enum, and the falling-sand terrain's `Material`;
+  `LootKit`'s resolver reached nine host types where the grep found one. The
+  standalone build found all of them and the grep found none. **Treat the tables
+  in this file as a starting point only** — the caveat at the top was right, and
+  three for three is not a coincidence.
+- **"Left behind" grew as a result.** `LootKit` in particular is much smaller
+  than this file implied: its `Resolve` is that game's *balance*, driven by a
+  fourteen-field config resource and three registries. What generalised was the
+  weighted-pick maths underneath. Expect the same shape in Tier B —
+  `ProcGenItemKit`'s roller will extract; its effect vocabulary will not.
+- **Generalizing changes behaviour, so assert the old behaviour.** Turning
+  `StatusCore.ResolveWet`'s three hardcoded branches into a general amplifier
+  table silently introduced compounding: two entries of the same element would
+  have squared the payoff. The demo now asserts it does not.
+- **Eviction methods keep getting dropped.** Two Wave 2 modules lost `Forget()`
+  during extraction and leaked. `DamageKit` and `StatusKit` both *gained* one,
+  plus a `Tracked*` count so a consumer can assert the table is bounded.
+
+The original assessments follow, unchanged, for the record.
+
+## The four, as shipped
+
+| Module | From | Assertions |
+|---|---|---|
+| `DamageKit` | BrutalArena `Scripts/Combat/` | 43 |
+| `StatusKit` | sundering `Gameplay/Status/` | 32 |
+| `LootKit` | sundering `Gameplay/Loot/` | 34 |
+| `PerkKit` | sundering `Gameplay/Perks/` | 37 |
+
+`PerkKit`'s sources were the cleanest in the whole survey — already Godot-free,
+already documented as headless-testable, already mirroring an enum as ints rather
+than taking the dependency.
+
+---
+
+# Tier A — the seam already exists
 
 These are the ones where someone already did the hard part and separated pure
 logic from node behaviour.
@@ -361,9 +406,13 @@ own.
 | C4 | `PhysPropKit` | TerryLingers + BrutalArena | ~900 | already rank 24 | C |
 | C5 | `SimKit` / solvability gate | containment Core | 3,916 | clean but specific | C |
 
-**Recommended next wave:** all four Tier A rows. They total roughly 2,600
-lines, three of the four scanned essentially clean, one arrives with xunit
-tests, and together they give the library its first real gameplay
-vocabulary — damage, status, loot, perks. That is a coherent wave rather than
-four unrelated extractions, and it de-risks Tier B by establishing what a
-gameplay-module seam looks like before spending Cost 5 on `ProcGenItemKit`.
+**Wave 3 took all four Tier A rows** — see the top of this file for what they
+cost and what they taught. The library now has its first real gameplay
+vocabulary: damage, status, loot, perks.
+
+**Recommended next:** `DamageBusKit` (B1). It is small, it pairs directly with
+the `DamageKit` already shipped — BrutalArena has the resolution maths,
+Astracide has the routing and eventing — and its one blocker (`BaseEnemy`) is
+the same `IDamageTarget` seam `DamageKit` already proved out. That makes it the
+cheapest way to test whether Tier B's seams behave like Tier A's before
+committing to `ProcGenItemKit` at Cost 5.
