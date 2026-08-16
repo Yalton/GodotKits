@@ -91,3 +91,6 @@
 [submodule "SolvabilityKit"]
 	path = SolvabilityKit
 	url = git@repo.billbert.co:yalt/SolvabilityKit.git
+[submodule "PhysPropKit"]
+	path = PhysPropKit
+	url = git@repo.billbert.co:yalt/PhysPropKit.git

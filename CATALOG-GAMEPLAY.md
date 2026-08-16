@@ -423,7 +423,21 @@ An objective/rating/heat director for a systemic sim. Interesting and large,
 but the concepts are specific enough to that game that portability is
 speculative. `RoundEventLog` and `ComplexityGate` may be individually useful.
 
-### C4. Networked physics props — `PhysPropKit`
+### C4. Networked physics props — `PhysPropKit` ✅ EXTRACTED (Wave 7)
+
+Shipped from BrutalArena + TerryLingers — 67 assertions. Reading both together is
+what produced the split between per-prop maths and server-side bookkeeping;
+neither source had all of it. `CATALOG.md`'s rank-24 row knew only about the
+BrutalArena half.
+
+The find worth keeping: Godot flushes collision signals at the START of a physics
+frame, reporting the PREVIOUS step's contacts, so `LinearVelocity` in a contact
+handler is already post-bounce. The source measured a 14 m/s throw reading 6.67 —
+and since impact damage goes as velocity squared, that quarters it. Sampling at
+the end of `_PhysicsProcess` is the fix, and it is now a named type rather than a
+field with a comment.
+
+### C4 (original assessment). Networked physics props
 
 `TerryLingers/scripts/managers/PhysicsPropManager.cs` (590) plus
 `BrutalArena/Scripts/Interaction/NetworkPhysicsObject.cs`. Already

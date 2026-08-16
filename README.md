@@ -1,7 +1,7 @@
 # GodotKits
 
 A library of portable systems for Godot 4 / C#, extracted from shipped game
-projects. Thirty-one modules, each its own repository, each installable into a
+projects. Thirty-two modules, each its own repository, each installable into a
 project by copying one folder.
 
 Every module follows the same contract:
@@ -14,7 +14,7 @@ Every module follows the same contract:
   and `using <Name>Kit;` always line up.
 - **No hardcoded `res://` or `user://` paths.**
 - **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
-  consumer can retarget the module's output by editing one small file. Sixteen
+  consumer can retarget the module's output by editing one small file. Seventeen
   modules log nothing and ship no shim; each says so in its README.
 - **A README** with purpose, file table, setup, API and porting caveats —
   including what was deliberately left behind or changed during extraction.
@@ -41,6 +41,7 @@ Every module follows the same contract:
 | [NetClockKit](https://repo.billbert.co/yalt/NetClockKit) | NTP-style synchronized network clock, ticks and timers |
 | [PerfKit](https://repo.billbert.co/yalt/PerfKit) | Frame-time and performance telemetry |
 | [PerkKit](https://repo.billbert.co/yalt/PerkKit) | Reactive perk decision policies — proc gating, fractional accrual, on-kill rewards |
+| [PhysPropKit](https://repo.billbert.co/yalt/PhysPropKit) | Host-authoritative physics props — snapshot interpolation, carry spring, hold registry |
 | [PoolKit](https://repo.billbert.co/yalt/PoolKit) | Object pooling |
 | [ProcGenItemKit](https://repo.billbert.co/yalt/ProcGenItemKit) | Procedural affix generation — trigger+condition+action rolling, naming, fusion |
 | [RegistryKit](https://repo.billbert.co/yalt/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
@@ -101,11 +102,11 @@ tools/verify-library.sh
 
 Three checks, in increasing order of what they prove: every demo's smoke
 gate exits 0; no module's C# references another module's namespace; and all
-thirty-one modules compile together against Godot and System alone, which is
+thirty-two modules compile together against Godot and System alone, which is
 what proves nothing reaches back into a host project. The script discovers
 modules itself, so a new one needs no edit here.
 
-Current: **736 assertions across 31 modules**, coupling clean, single-assembly
+Current: **803 assertions across 32 modules**, coupling clean, single-assembly
 build clean.
 
 ## Also here
@@ -116,8 +117,8 @@ build clean.
   Eighteen are done; the rest are the backlog.
 - **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
   because it subtracts cost and every large system therefore lost to every small
-  one. Seventeen candidates tiered by seam cleanliness instead. Thirteen are done: all of
-  Tier A, all but one of Tier B, and `BotSkillKit` + `SolvabilityKit` from Tier C.
+  one. Seventeen candidates tiered by seam cleanliness instead. Fourteen are done: all of
+  Tier A, all but one of Tier B, and three of Tier C.
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever
