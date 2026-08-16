@@ -1,7 +1,7 @@
 # GodotKits
 
 A library of portable systems for Godot 4 / C#, extracted from shipped game
-projects. Thirty modules, each its own repository, each installable into a
+projects. Thirty-one modules, each its own repository, each installable into a
 project by copying one folder.
 
 Every module follows the same contract:
@@ -14,7 +14,7 @@ Every module follows the same contract:
   and `using <Name>Kit;` always line up.
 - **No hardcoded `res://` or `user://` paths.**
 - **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
-  consumer can retarget the module's output by editing one small file. Fifteen
+  consumer can retarget the module's output by editing one small file. Sixteen
   modules log nothing and ship no shim; each says so in its README.
 - **A README** with purpose, file table, setup, API and porting caveats —
   including what was deliberately left behind or changed during extraction.
@@ -50,6 +50,7 @@ Every module follows the same contract:
 | [ScreenshotKit](https://repo.billbert.co/yalt/ScreenshotKit) | Screenshot capture |
 | [SettingsKit](https://repo.billbert.co/yalt/SettingsKit) | Persisted game settings with change signals |
 | [SmokeKit](https://repo.billbert.co/yalt/SmokeKit) | Headless smoke-test harness |
+| [SolvabilityKit](https://repo.billbert.co/yalt/SolvabilityKit) | Generate-validate-retry — pluggable solvability rules, diagnosable failures |
 | [StatKit](https://repo.billbert.co/yalt/StatKit) | Stat modifiers — flat and percentage folding, timed expiry, removal by source |
 | [StatusKit](https://repo.billbert.co/yalt/StatusKit) | Element-vs-element status interaction — cancellation, amplification, cooldown lanes |
 | [TransitionKit](https://repo.billbert.co/yalt/TransitionKit) | Scene transition manager |
@@ -100,11 +101,11 @@ tools/verify-library.sh
 
 Three checks, in increasing order of what they prove: every demo's smoke
 gate exits 0; no module's C# references another module's namespace; and all
-thirty modules compile together against Godot and System alone, which is
+thirty-one modules compile together against Godot and System alone, which is
 what proves nothing reaches back into a host project. The script discovers
 modules itself, so a new one needs no edit here.
 
-Current: **696 assertions across 30 modules**, coupling clean, single-assembly
+Current: **736 assertions across 31 modules**, coupling clean, single-assembly
 build clean.
 
 ## Also here
@@ -115,8 +116,8 @@ build clean.
   Eighteen are done; the rest are the backlog.
 - **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
   because it subtracts cost and every large system therefore lost to every small
-  one. Seventeen candidates tiered by seam cleanliness instead. Twelve are done: all of
-  Tier A, all but one of Tier B, and `BotSkillKit` from Tier C.
+  one. Seventeen candidates tiered by seam cleanliness instead. Thirteen are done: all of
+  Tier A, all but one of Tier B, and `BotSkillKit` + `SolvabilityKit` from Tier C.
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever

@@ -429,7 +429,18 @@ speculative. `RoundEventLog` and `ComplexityGate` may be individually useful.
 `BrutalArena/Scripts/Interaction/NetworkPhysicsObject.cs`. Already
 `CATALOG.md` rank 24; noted here because the TerryLingers half was missed.
 
-### C5. Simulation core — `SimKit`
+### C5. Solvability gate — `SolvabilityKit` ✅ EXTRACTED (Wave 7)
+
+Shipped from `containment/Core/Generation/` — 40 assertions. The row's own
+assessment held exactly: 251 lines of generation code yielded a module, and the
+surrounding 3,665 lines of simulation stayed where they were. All three concrete
+predicates were left behind — they key off that game's sensor/deduction model.
+
+Two things were added because the source's failure mode was unusable: predicates
+now carry a `Name`, and a failed generation returns a per-rule rejection tally, so
+`"could not generate in 200 attempts"` becomes `"needs-key rejected 200 of 200"`.
+
+### C5b. The rest of the simulation core — `SimKit`
 
 `containment/Core/` — 3,916 lines, 46 files, **zero host coupling and a full
 test suite** (`Core.Tests/` has ~34 test files). `Sim/Economy`,

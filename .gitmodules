@@ -88,3 +88,6 @@
 [submodule "BotSkillKit"]
 	path = BotSkillKit
 	url = git@repo.billbert.co:yalt/BotSkillKit.git
+[submodule "SolvabilityKit"]
+	path = SolvabilityKit
+	url = git@repo.billbert.co:yalt/SolvabilityKit.git
