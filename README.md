@@ -73,8 +73,12 @@ passed `--smoke`, so pressing F5 in the editor leaves the demo open for
 visual inspection instead of quitting.
 
 ```bash
-cd NetClockKit.demo && godot --headless --path . -- --smoke
+cd NetClockKit.demo && dotnet build && godot --headless --path . -- --smoke
 ```
+
+Build first. Godot loads the game assembly by name, and if it is missing —
+as it is in a fresh clone — every C# script fails to instantiate and the run
+**hangs** instead of failing.
 
 ### Verifying the whole library
 

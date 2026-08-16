@@ -52,6 +52,15 @@ if [ "$RUN_GATES" -eq 1 ]; then
     if [ ! -d "$m.demo" ]; then
       echo "NO DEMO"; FAILED=1; continue
     fi
+    # Build before running. Godot loads the game assembly by name; if it is
+    # missing (a fresh clone has no bin/) every C# script fails to instantiate
+    # and the smoke run HANGS rather than failing, so an unbuilt module burns
+    # the full timeout and reports nothing useful. Incremental builds are cheap.
+    if ! build=$( cd "$m.demo" && dotnet build 2>&1 ); then
+      echo "BUILD FAILED"
+      printf '%s\n' "$build" | grep -E "error" | head -5 | sed 's/^/    /'
+      FAILED=1; continue
+    fi
     # Capture output and exit code separately — piping the run through grep/tail
     # would return the pipe's status, not Godot's.
     out=$( cd "$m.demo" && timeout 300 godot --headless --path . -- --smoke 2>&1 )
