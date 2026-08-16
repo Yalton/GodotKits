@@ -77,6 +77,13 @@ public partial class DemoHarness : Node
         Check("autoload singleton resolves", m != null);
         if (m != null)
         {
+            // Outward communication is by signal so GDScript and the editor's
+            // connect panel can reach it; ConnectionQuality is a record struct,
+            // which a signal cannot marshal, so the signal carries it flattened
+            // and the typed C# event survives as OnQualityChanged.
+            Check("QualityChanged is a Godot signal",
+                m.HasSignal(ConnectionQualityMonitor.SignalName.QualityChanged));
+
             Check("with no peers, the peer table is empty", m.PeerQuality.Count == 0);
             Check("an unknown peer returns a defined health",
                 System.Enum.IsDefined(typeof(ConnectionHealth), m.ForPeer(12345).Health));

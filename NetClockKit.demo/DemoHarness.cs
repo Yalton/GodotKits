@@ -14,7 +14,7 @@ public partial class DemoHarness : Node
         GD.Print($"{(ok ? "PASS" : "FAIL")}  {label}");
     }
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         // A symmetric round trip: sent at 0, server saw it at 1000, reply seen at 2000.
         // Server clock is level with ours, so the offset is 0.
@@ -84,6 +84,39 @@ public partial class DemoHarness : Node
 
         var deadline = new NetworkDeadline(NetworkClock.Instance.ServerTimeUsec - 1);
         Check("a deadline in the past reports Expired", deadline.Expired);
+
+        // --- Outward communication is by signal, so GDScript and the editor's
+        // connect panel can reach it. The two that carried a record struct are
+        // flattened; their typed C# events survive under an `On` prefix.
+        var clock = NetworkClock.Instance;
+        Check("SampleReceived is a Godot signal", clock.HasSignal(NetworkClock.SignalName.SampleReceived));
+        Check("ProbeSent is a Godot signal", clock.HasSignal(NetworkClock.SignalName.ProbeSent));
+        Check("TimerStarted is a Godot signal", clock.HasSignal(NetworkClock.SignalName.TimerStarted));
+        Check("TimerExpired is a Godot signal", clock.HasSignal(NetworkClock.SignalName.TimerExpired));
+
+        // --- Single-player: no peer has ever existed, so the scheduler runs on
+        // the local clock. Before this, both of the following waited forever.
+        var ran = false;
+        clock.ScheduleAfter(0, () => ran = true);
+
+        var expired = "";
+        void OnExpired(string name) => expired = name;
+        clock.TimerExpired += OnExpired;
+        var started = "";
+        var startedDeadline = new NetworkDeadline(0);
+        clock.OnTimerStarted += (name, d) => { started = name; startedDeadline = d; };
+        var beforeStart = clock.ServerTimeUsec;
+        clock.StartTimer("demo", 0.001);
+
+        // Two frames: one to cross the deadline, one for the drain to be visible.
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        clock.TimerExpired -= OnExpired;
+
+        Check("a scheduled callback runs offline when no peer has ever existed", ran);
+        Check("the typed OnTimerStarted event still delivers a NetworkDeadline",
+            started == "demo" && startedDeadline.ServerDeadlineUsec > beforeStart);
+        Check("TimerExpired fires offline rather than waiting forever", expired == "demo");
 
         GD.Print($"SMOKE-SUMMARY: {_passed}/{_total}");
 

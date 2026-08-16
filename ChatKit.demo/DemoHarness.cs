@@ -93,6 +93,13 @@ public partial class DemoHarness : Node
             // nothing, or worse, treating itself as an authoritative server for a session that
             // doesn't exist) and the call still doesn't throw (proving the Rpc() broadcast this path
             // skips -- see AcceptMessage's `if (HasRealPeer())` guard -- isn't reached/attempted).
+            // Outward communication is by signal so GDScript and the editor's
+            // connect panel can reach it. Every parameter is a primitive, so the
+            // generated C# event keeps the original signature and subscribing
+            // below is unchanged.
+            Check("MessageReceived is a Godot signal",
+                m.HasSignal(TextChatManager.SignalName.MessageReceived));
+
             var context = new TestChatContext();
             m.AttachContext(context);
             long receivedPeer = -1;

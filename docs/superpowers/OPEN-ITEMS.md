@@ -4,13 +4,73 @@ Current as of the Wave 2 cleanup. Replaces the three per-wave lists
 (`open-items-2026-08-15.md`, `open-items-wave-1.md`, `open-items-wave-2.md`),
 which are in git history if you want the full trail.
 
-Everything actionable without a decision from you has been done. What remains
-is four design decisions, a short list of deliberate characteristics, and some
+Everything actionable without a decision from you has been done. **D-2 and D-4
+are now decided and implemented** — see *Decisions closed* below. What remains
+is two open decisions, a short list of deliberate characteristics, and some
 host-project notes that were never this library's to fix.
 
 ---
 
-## Four decisions that are yours
+## Decisions closed
+
+### D-2 — the library speaks to GDScript. **Done.**
+
+Every module now communicates outward through Godot `[Signal]`, satisfying
+the spec's module contract. The three event-based modules were converted:
+
+| Module | Signal | Shape |
+|--------|--------|-------|
+| `NetClockKit` | `SampleReceived` | flattened — `int, double, double, long` |
+| `NetClockKit` | `ProbeSent` | unchanged — `int, long` |
+| `NetClockKit` | `TimerStarted` | flattened — `string, long` |
+| `NetClockKit` | `TimerExpired` | unchanged — `string` |
+| `ConnQualityKit` | `QualityChanged` | flattened — `long, double, double, double, int` |
+| `ChatKit` | `MessageReceived` | unchanged — `long, string, string` |
+
+Godot's source generator emits a C# event of the same name and signature for
+each `[Signal]`, so the three whose parameters were already primitives
+converted with **no source change for C# consumers** — `chat.MessageReceived
++= handler` still compiles.
+
+The three that carried a `record struct` (`ClockSample`, `NetworkDeadline`,
+`ConnectionQuality`) could not: signals cannot marshal one. Those keep their
+typed C# event alongside the flattened signal, renamed with an `On` prefix
+because the unprefixed name now belongs to the generated signal event —
+`OnSampleReceived`, `OnTimerStarted`, `OnQualityChanged`. Each pair is
+emitted from a single place in the source so the two surfaces cannot drift.
+
+One further consequence: `NetworkClock`'s `serverTick` is `long` in the
+signal where `AuthoritativeTick` is `ulong`, since a signal parameter must be
+a Variant type. The typed event still carries the `ulong`.
+
+Six assertions were added across the three demos asserting `HasSignal` for
+each, so a future revert to a plain C# event fails the gate.
+
+### D-4 — `NetClockKit`'s scheduler runs on local time in single-player. **Done.**
+
+`NetworkClock` now distinguishes two states that `HasRealPeer()` alone could
+not, via a `_hasEverHadPeer` flag:
+
+- **Never had a peer — genuine single-player.** `RunScheduledActions()` and
+  `CheckTimers()` run every frame. The offset is zero, so `ServerTimeUsec` is
+  the local monotonic clock, which is the correct timeline for a session with
+  no one else in it. `TimerExpired` now fires; before, a single-player
+  consumer got `TimerStarted` and waited forever.
+- **Had a peer and lost it — a real disconnect.** `_Process` returns early
+  and nothing drains, because firing against a smoothed offset nobody shares
+  is worse than not firing.
+
+The unbounded-`_scheduled` leak is closed in both directions: single-player
+drains it, and in the disconnected state `ScheduleAtServerTime` **refuses and
+warns** rather than appending to a list that will never drain. That warning
+is the module's only log call and the reason `NetClockKit` now ships a
+`Log.cs` (previously listed under D-3 as deliberately absent).
+
+Three assertions cover it in `NetClockKit.demo`.
+
+---
+
+## Two decisions still yours
 
 ### D-1. Where do the eighteen repos live?
 
@@ -32,26 +92,6 @@ thirteen newer ones have no such section because there is no URL to document.
 single pass and is the only thing standing between the library and being
 shareable at all.
 
-### D-2. Does this library speak to GDScript?
-
-**State:** it has not decided, and the modules disagree.
-
-- Wave 0's five communicate outward through Godot `[Signal]` — 18 declarations.
-- Three modules use plain C# `event Action<>` instead: `NetClockKit`
-  (`SampleReceived`, `TimerStarted`, `TimerExpired`, `ProbeSent`),
-  `ConnQualityKit` (`QualityChanged`), `ChatKit` (`MessageReceived`). C# events
-  are invisible to GDScript **and** to the editor's connect panel.
-- Meanwhile `PerfKit` and `PoolKit` deliberately ship `snake_case` aliases
-  *specifically so GDScript can call them*, and `CursorKit` and
-  `InputRemapKit`'s new tracker both use `[Signal]`.
-
-So the library currently advertises both conventions. The spec's module
-contract says *"communicates outward through signals"*, which the three
-event-based modules do not satisfy.
-
-**Cost of deciding late:** three modules to convert today. Each future wave
-that adds an event-based module raises it.
-
 ### D-3. `Log.cs` has three shapes plus deliberate absence
 
 - **Five-method, tab-indented, untagged** (`RegisterModule, Debug, Info,
@@ -60,34 +100,17 @@ that adds an event-based module raises it.
 - **Four-method, space-indented, `[Kit]`-tagged** (drops the vestigial no-op
   `RegisterModule`): `PerfKit`, `PoolKit`, `CursorKit`, `ScreenshotKit`,
   `RegistryKit`.
-- **`Warn`-only, single method**: `RpcGuardKit`, `ChatKit`, `ConnQualityKit` —
-  a legitimate minimum for modules whose only output is a rejection.
-- **Absent by design**: `BuildIdKit`, `CrashKit`, `DebugLogKit`, `NetClockKit`,
-  `RngKit`. Four of those log nothing at all; `CrashKit` logs nine times
+- **`Warn`-only, single method**: `RpcGuardKit`, `ChatKit`, `ConnQualityKit`,
+  and now `NetClockKit` — a legitimate minimum for modules whose only output is
+  a rejection.
+- **Absent by design**: `BuildIdKit`, `CrashKit`, `DebugLogKit`, `RngKit`.
+  Three of those log nothing at all; `CrashKit` logs nine times
   through raw `GD.Print`, so it is the one module whose output a consumer
   cannot retarget by editing one small file. Its README says so.
 
-Thirteen modules ship a shim. Converging them is cosmetic unless you care
+Fourteen modules ship a shim. Converging them is cosmetic unless you care
 about a consumer being able to retarget every module's output uniformly — in
 which case `CrashKit` is the real gap, not the three shapes.
-
-### D-4. Should `NetClockKit`'s scheduler run on local time when offline?
-
-`_Process` early-returns without a real multiplayer peer, and that gate sits
-above both `RunScheduledActions()` and `CheckTimers()`. Two verified
-consequences, documented in its README but deliberately not changed:
-
-- `ScheduleAfter`/`ScheduleAtServerTime` accept work unconditionally into
-  `_scheduled`, which **never drains offline** — an unbounded list, not a no-op.
-- `StartTimer` guards only on `!Multiplayer.IsServer()`, which is `true`
-  offline, so it proceeds and `TimerStarted` fires (`ApplyTimer` is
-  `[Rpc(CallLocal = true)]`, which Godot invokes locally regardless of peer) —
-  but `CheckTimers()` never runs, so **`TimerExpired` can never fire**. A
-  single-player consumer gets the start signal and waits forever.
-
-Changing it is a design call: running the scheduler on local time offline makes
-single-player work, but means a client that *loses* its peer silently keeps
-firing timers against a clock nobody else shares.
 
 ---
 

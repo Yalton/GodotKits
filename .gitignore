@@ -2,9 +2,10 @@
 # The meta-repo tracks only library-level material.
 /*/
 
-# ...except demo projects and docs, which are library-level.
+# ...except demo projects, docs and tools, which are library-level.
 !/*.demo/
 !/docs/
+!/tools/
 
 # Godot / C# build artifacts inside demo projects.
 .godot/
