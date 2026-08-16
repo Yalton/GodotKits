@@ -107,6 +107,17 @@ public partial class DemoHarness : Node
                 !offlineSubmitThrew);
             Check("...and still delivers the message locally (safe local-accept, not a dropped relay attempt)",
                 receivedPeer != -1 && receivedText == "hello while offline");
+
+            // --- Close() covers the fifth original coupling site (SessionManager.Instance.MatchEnded
+            // += CloseInput), which a host now calls itself on match end. Simulate having opened chat
+            // (which would have suppressed gameplay input) by setting the context's flag directly --
+            // _UnhandledInput can't be driven headless -- then verify Close() actually lifts it rather
+            // than trusting that it does. This is genuinely falsifiable: if Close() didn't call
+            // SetGameplaySuppressed(false), or called it before the flag was set, this stays true.
+            context.SetGameplaySuppressed(true);
+            m.Close();
+            Check("Close() lifts gameplay-input suppression via the attached context",
+                !context.GameplaySuppressed);
         }
 
         GD.Print($"SMOKE-SUMMARY: {_passed}/{_total}");
