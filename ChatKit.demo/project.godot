@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="ChatKit Demo"
+run/main_scene="res://Demo.tscn"
+config/features=PackedStringArray("4.6", "C#", "Forward Plus")
+
+[autoload]
+
+TextChatManager="*res://addons/ChatKit/TextChatManager.cs"
+
+[dotnet]
+
+project/assembly_name="ChatKit.demo"
