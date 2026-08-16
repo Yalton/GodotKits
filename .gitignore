@@ -1,8 +1,9 @@
-# Each module folder is its own git repo and carries its own history.
-# The meta-repo tracks only library-level material.
+# Each module folder is its own git repo and carries its own history; the
+# umbrella tracks them as submodules (gitlinks), not as file trees.
 /*/
 
-# ...except demo projects, docs and tools, which are library-level.
+# ...except the module submodules, demo projects, docs and tools.
+!/*Kit/
 !/*.demo/
 !/docs/
 !/tools/

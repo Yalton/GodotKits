@@ -1,0 +1,103 @@
+# GodotKits
+
+A library of portable systems for Godot 4 / C#, extracted from shipped game
+projects. Eighteen modules, each its own repository, each installable into a
+project by copying one folder.
+
+Every module follows the same contract:
+
+- **Zero runtime dependencies** — on this library or anything else. A module
+  reaches for `Godot` and `System` and nothing more. Where two modules need
+  the same thing, each carries its own copy; the answer to a shared concern
+  is a seam or a duplicate, never an inter-module reference.
+- **Folder = namespace = install directory**, so `res://addons/<Name>Kit/`
+  and `using <Name>Kit;` always line up.
+- **No hardcoded `res://` or `user://` paths.**
+- **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
+  consumer can retarget the module's output by editing one small file. Four
+  modules log nothing and ship no shim; each says so in its README.
+- **A README** with purpose, file table, setup, API and porting caveats —
+  including what was deliberately left behind or changed during extraction.
+
+## The modules
+
+| Module | What it does |
+|--------|--------------|
+| [BuildIdKit](https://repo.billbert.co/yalt/BuildIdKit) | Build identity, protocol handshake and build overlay |
+| [ChatKit](https://repo.billbert.co/yalt/ChatKit) | Networked text chat with rate limiting and input suppression |
+| [ConnQualityKit](https://repo.billbert.co/yalt/ConnQualityKit) | Connection quality monitor — ping, jitter, packet loss |
+| [CrashKit](https://repo.billbert.co/yalt/CrashKit) | Crash handler, freeze watchdog and crash reports |
+| [CursorKit](https://repo.billbert.co/yalt/CursorKit) | Cursor / input-mode ownership stack |
+| [DebugLogKit](https://repo.billbert.co/yalt/DebugLogKit) | Per-module debug logging with editor toggles |
+| [DevConsoleKit](https://repo.billbert.co/yalt/DevConsoleKit) | In-game developer console with a command registry |
+| [InputRemapKit](https://repo.billbert.co/yalt/InputRemapKit) | Input remapping and keyboard/gamepad device tracking |
+| [NetClockKit](https://repo.billbert.co/yalt/NetClockKit) | NTP-style synchronized network clock, ticks and timers |
+| [PerfKit](https://repo.billbert.co/yalt/PerfKit) | Frame-time and performance telemetry |
+| [PoolKit](https://repo.billbert.co/yalt/PoolKit) | Object pooling |
+| [RegistryKit](https://repo.billbert.co/yalt/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
+| [RngKit](https://repo.billbert.co/yalt/RngKit) | Deterministic, seedable RNG streams |
+| [RpcGuardKit](https://repo.billbert.co/yalt/RpcGuardKit) | Server-authoritative RPC guards and rate limiting |
+| [ScreenshotKit](https://repo.billbert.co/yalt/ScreenshotKit) | Screenshot capture |
+| [SettingsKit](https://repo.billbert.co/yalt/SettingsKit) | Persisted game settings with change signals |
+| [SmokeKit](https://repo.billbert.co/yalt/SmokeKit) | Headless smoke-test harness |
+| [TransitionKit](https://repo.billbert.co/yalt/TransitionKit) | Scene transition manager |
+
+## Using one module
+
+You do not need this umbrella. Each module stands alone:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/NetClockKit.git addons/NetClockKit
+```
+
+Then follow that module's README — most register a script-first autoload in
+`project.godot` and need nothing else.
+
+## Working on the library
+
+```bash
+git clone --recurse-submodules git@repo.billbert.co:yalt/GodotKits.git
+```
+
+The submodules are required: each `<Name>Kit.demo/` project reaches its
+module through a symlink at `addons/<Name>Kit → ../../<Name>Kit`, and its
+`.csproj` globs `../<Name>Kit/**/*.cs`. Clone without `--recurse-submodules`
+and the demos have dangling symlinks and will not build.
+
+### Demos are the test suite
+
+Every module is paired with a `<Name>Kit.demo/` Godot project whose
+`DemoHarness.cs` runs assertions in `_Ready()`, prints
+`SMOKE-SUMMARY: <passed>/<total>`, and exits 0 or 1 — but **only** when
+passed `--smoke`, so pressing F5 in the editor leaves the demo open for
+visual inspection instead of quitting.
+
+```bash
+cd NetClockKit.demo && godot --headless --path . -- --smoke
+```
+
+### Verifying the whole library
+
+```bash
+tools/verify-library.sh
+```
+
+Three checks, in increasing order of what they prove: every demo's smoke
+gate exits 0; no module's C# references another module's namespace; and all
+eighteen modules compile together against Godot and System alone, which is
+what proves nothing reaches back into a host project. The script discovers
+modules itself, so a new one needs no edit here.
+
+Current: **208 assertions across 18 modules**, coupling clean, single-assembly
+build clean.
+
+## Also here
+
+- **`CATALOG.md`** — the ranked extraction catalog. Thirty-five candidates
+  surveyed across the game projects these modules came from, scored
+  `Priority = (Reuse × 2) + (6 − Cost)`, with the coupling each would need
+  cut. Eighteen are done; the rest are the backlog.
+- **`docs/superpowers/specs/`** — the design spec the library is built to.
+- **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
+  characteristics that look like defects but are not, and notes for whoever
+  writes the next extraction plan.

@@ -1,0 +1,54 @@
+[submodule "BuildIdKit"]
+	path = BuildIdKit
+	url = git@repo.billbert.co:yalt/BuildIdKit.git
+[submodule "ChatKit"]
+	path = ChatKit
+	url = git@repo.billbert.co:yalt/ChatKit.git
+[submodule "ConnQualityKit"]
+	path = ConnQualityKit
+	url = git@repo.billbert.co:yalt/ConnQualityKit.git
+[submodule "CrashKit"]
+	path = CrashKit
+	url = git@repo.billbert.co:yalt/CrashKit.git
+[submodule "CursorKit"]
+	path = CursorKit
+	url = git@repo.billbert.co:yalt/CursorKit.git
+[submodule "DebugLogKit"]
+	path = DebugLogKit
+	url = git@repo.billbert.co:yalt/DebugLogKit.git
+[submodule "DevConsoleKit"]
+	path = DevConsoleKit
+	url = git@repo.billbert.co:yalt/DevConsoleKit.git
+[submodule "InputRemapKit"]
+	path = InputRemapKit
+	url = git@repo.billbert.co:yalt/InputRemapKit.git
+[submodule "NetClockKit"]
+	path = NetClockKit
+	url = git@repo.billbert.co:yalt/NetClockKit.git
+[submodule "PerfKit"]
+	path = PerfKit
+	url = git@repo.billbert.co:yalt/PerfKit.git
+[submodule "PoolKit"]
+	path = PoolKit
+	url = git@repo.billbert.co:yalt/PoolKit.git
+[submodule "RegistryKit"]
+	path = RegistryKit
+	url = git@repo.billbert.co:yalt/RegistryKit.git
+[submodule "RngKit"]
+	path = RngKit
+	url = git@repo.billbert.co:yalt/RngKit.git
+[submodule "RpcGuardKit"]
+	path = RpcGuardKit
+	url = git@repo.billbert.co:yalt/RpcGuardKit.git
+[submodule "ScreenshotKit"]
+	path = ScreenshotKit
+	url = git@repo.billbert.co:yalt/ScreenshotKit.git
+[submodule "SettingsKit"]
+	path = SettingsKit
+	url = git@repo.billbert.co:yalt/SettingsKit.git
+[submodule "SmokeKit"]
+	path = SmokeKit
+	url = git@repo.billbert.co:yalt/SmokeKit.git
+[submodule "TransitionKit"]
+	path = TransitionKit
+	url = git@repo.billbert.co:yalt/TransitionKit.git
