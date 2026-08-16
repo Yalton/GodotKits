@@ -7,10 +7,15 @@ Priority = (Reuse × 2) + (6 − Cost)
 ```
 
 which subtracts cost directly. Every large system therefore lost 2–4 points to
-every small one, and all three extraction waves drew from the Cost 1–2 tier.
-The result is a library of eighteen modules that is strong on infrastructure —
-logging, settings, pooling, RPC guards, clocks — and has almost nothing a
-designer would recognise as a *game* system. This file corrects that.
+every small one, and the first three extraction waves drew entirely from the
+Cost 1–2 tier. The result was a library of eighteen modules strong on
+infrastructure — logging, settings, pooling, RPC guards, clocks — with almost
+nothing a designer would recognise as a *game* system. This file corrected that.
+
+> **Status: closed.** Fourteen of seventeen rows extracted across Waves 3–8;
+> three declined with reasons, and one (`StateMachineKit`) found not to be
+> extractable at all. See the bottom of this file for the verdicts and for what
+> the eight waves taught.
 
 Nothing here is a re-ranking of `CATALOG.md`'s rows. These are systems that
 were either absent from it entirely (damage bus, procedural upgrade
@@ -373,7 +378,42 @@ shape — or, honestly, the weakest Tier B row and fine to skip.
 
 ---
 
-# Tier C — real, but harder to justify
+# Tier C — CLOSED: three extracted, three declined
+
+`BotSkillKit` (C1a), `SolvabilityKit` (C5) and `PhysPropKit` (C4) shipped — 155
+assertions between them.
+
+**The other three are declined, with reasons, and this tier is closed.**
+
+| Row | Verdict |
+|---|---|
+| C1a `BotSkillKit` | ✅ extracted — the cheapest extraction in the library |
+| C4 `PhysPropKit` | ✅ extracted — two implementations unified |
+| C5 `SolvabilityKit` | ✅ extracted — 251 lines of a 3,916-line project |
+| C1b `StateMachineKit` | ❌ the framework is a third-party addon; see below |
+| C2 `GunKit` | ❌ declined — see below |
+| C3 `ScenarioKit` | ❌ declined — see below |
+
+**C2 `GunKit`** — 8,385 lines built around sundering's poker-hand weapon
+resolution (`HandResolver`, `HandValidator`, `ResolvedHand`), which is that
+game's design and not a weapon system. `WeaponMods`, `FrameUpgrade` and
+`LoadoutSnapshot` might extract on their own, but they are thin, and
+`ProcGenItemKit` already covers procedural weapon modification.
+
+**C3 `ScenarioKit`** — ~4,500 lines of objective, rating and heat direction from
+TerryLingers. The concepts are specific enough to that game that portability is
+speculative, and `EncounterKit`'s heat meter already generalises the adaptive
+difficulty idea underneath it. `RoundEventLog` and `ComplexityGate` may be worth
+a look individually if a need ever arises.
+
+**What actually closed this tier** is the same test in all three cases: is there
+a decision layer that survives losing the game's vocabulary? For the three
+extracted, yes. For these three, what is left after the cut is either someone
+else's framework, one game's mechanic, or something another module already does.
+
+---
+
+## The original tier assessments follow
 
 ### C1a. Tunable bot competence — `BotSkillKit` ✅ EXTRACTED (Wave 7)
 
@@ -389,19 +429,50 @@ list alone. Grep for files with no `using` before estimating anything.
 `AiBrain` (1,276 lines), `ManeuverExecutor`, `BotShopPlanner`, `BotPerfReporter`
 and `BotNameGenerator` stayed behind.
 
-### C1b. AI behaviour-state framework — `StateMachineKit`
+### C1b. AI behaviour-state framework — ❌ NOT EXTRACTABLE (checked Wave 8)
 
-`Astracide/Scripts/AI/BehaviorStates/` is 7,534 lines across 48 files, but
-that is 45 concrete boss/enemy states over a small base: `EnemyState` plus
-generic `IdleState`, `PatrolState`, `ChaseState`, `AttackState`,
-`KnockbackState`, `StaggerState`, `PhaseTransitionState`, `SummonState`.
-Extract that base — perhaps 600 lines — and leave every named boss behind.
+**The row below was wrong, and this is why.** It was written from a file listing
+without opening `EnemyState.cs`, and its "perhaps 600 lines" of extractable base
+does not exist as your code.
 
-Compare `sundering/Scripts/Gameplay/Ai/` (2,587 lines): `AiBrain`,
-`BotCombatPolicy`, `BotSkillTuning`, `AimDriftModel`, `BurstGate`,
-`ManeuverExecutor`, `BotNameGenerator`. That is a *bot player* rather than an
-enemy AI — different system, arguably more reusable, since human-like bots
-with tunable skill are hard and you have already solved it.
+- **The state machine framework is a third-party addon.** `EnemyState` extends
+  `GodotParadiseState`, from **`GodotParadiseFSM` by BananaHolograma**, vendored at
+  `Astracide/addons/finite_state_machine/`. That addon *is* the framework — 322
+  lines across `GodotParadiseState` (52), `GodotParadiseFiniteStateMachine` (246)
+  and its plugin registration (24). Republishing it is redistributing someone
+  else's work, and **no LICENSE file is vendored with it**, so the terms cannot
+  even be confirmed. Do not ship it.
+- **What you wrote is `EnemyState.cs` — thirteen lines.** A subclass that does
+  `GetOwner<BaseEnemy>()` in `Enter` and holds a shared empty dictionary.
+- **The concrete states are yours and are welded to the entity.** Measured
+  coupling, comments stripped: `ChaseState` 172 lines with `Enemy×64`;
+  `IdleState` 247 with `Enemy×39`, `BaseEnemy×4`; `PatrolState` 130 with
+  `Enemy×17`; `StaggerState` 79 with `Enemy×11`; `PhaseTransitionState` 60 with
+  `Enemy×9`. Sixty-four entity references in a 172-line file is not a state that
+  touches the entity — it *is* enemy behaviour.
+
+Cut the entity out and what remains is the `Enter`/`Exit`/`Tick` shape, which
+belongs to the addon. A generic finite state machine is also the single most
+available thing on the asset library, so writing one from scratch and calling it
+an extraction would be dishonest about where the value came from.
+
+**The lesson, for any future row: check what a base class actually extends before
+costing it.** An `extends` pointing into `addons/` means the framework is not
+yours, however much code sits on top of it.
+
+The `sundering` half of this row was extracted instead — see **C1a `BotSkillKit`**,
+which is where the reusable AI work in the back-catalog actually was.
+
+#### The original assessment, for the record
+
+> `Astracide/Scripts/AI/BehaviorStates/` is 7,534 lines across 48 files, but
+> that is 45 concrete boss/enemy states over a small base: `EnemyState` plus
+> generic `IdleState`, `PatrolState`, `ChaseState`, `AttackState`,
+> `KnockbackState`, `StaggerState`, `PhaseTransitionState`, `SummonState`.
+> Extract that base — perhaps 600 lines — and leave every named boss behind.
+>
+> Compare `sundering/Scripts/Gameplay/Ai/` (2,587 lines) … That is a *bot player*
+> rather than an enemy AI — different system, arguably more reusable.
 
 ### C2. Weapon/loadout system — `GunKit`
 
@@ -486,30 +557,52 @@ own.
 | B5 | `InteractKit` | 3 projects | 82 / 324 / 2,213 | `IInteractable` | B |
 | B6 | `EncounterKit` | Astracide WaveManagement | 6,687 | heavy `GameManager` | B |
 | B7 | `RunSaveKit` | Astracide RunPersistence | 1,303 | ⚠ secret nearby | B |
-| B8 | `ShopKit` | Astracide / TerryLingers / containment | 711+ | three shapes | B |
-| C1 | `StateMachineKit` | Astracide AI base / sundering Ai | ~600 / 2,587 | base only | C |
-| C2 | `GunKit` | sundering Gun | 8,385 | mostly game-specific | C |
-| C3 | `ScenarioKit` | TerryLingers managers | ~4,500 | speculative | C |
-| C4 | `PhysPropKit` | TerryLingers + BrutalArena | ~900 | already rank 24 | C |
-| C5 | `SimKit` / solvability gate | containment Core | 3,916 | clean but specific | C |
+| B8 | ❌ `ShopKit` | Astracide / TerryLingers / containment | 711+ | declined — three unrelated economies | B |
+| C1a | ✅ `BotSkillKit` | sundering `Gameplay/Ai` | 2,587 | 5 files had no `using` at all | C |
+| C1b | ❌ `StateMachineKit` | Astracide AI base | — | framework is a third-party addon | C |
+| C2 | ❌ `GunKit` | sundering Gun | 8,385 | declined — one game's mechanic | C |
+| C3 | ❌ `ScenarioKit` | TerryLingers managers | ~4,500 | declined — `EncounterKit` covers it | C |
+| C4 | ✅ `PhysPropKit` | TerryLingers + BrutalArena | ~900 | two implementations unified | C |
+| C5 | ✅ `SolvabilityKit` | containment `Core/Generation` | 251 of 3,916 | the gate generalised | C |
 
-**Wave 3 took all four Tier A rows** — see the top of this file for what they
-cost and what they taught. The library now has its first real gameplay
-vocabulary: damage, status, loot, perks.
+**Wave 3** took all four Tier A rows. **Wave 4** took B1, B5 and B2 — the three
+systems named in the original request: damage buses, interaction systems, upgrade
+systems. **Wave 5** took B4 and B3. **Wave 6** took B7 and B6. **Wave 7** took
+C1a, C5 and C4. **Wave 8** took the two GDScript hand-ports in `CATALOG.md`.
 
-**Wave 4 took B1, B5 and B2** — the three systems named in the original request:
-damage buses, interaction systems, upgrade systems.
+## This catalog is closed
 
-**Remaining in Tier B:** `ShopKit` (B8) only — called the weakest row when this
-file was written, and nothing since has argued otherwise. Three unrelated
-economies (a run shop, a live auction, a pure simulation) with little shared
-shape. Skipping it is defensible.
+**Fourteen of seventeen rows extracted.** The three declined are `ShopKit` (B8),
+`GunKit` (C2) and `ScenarioKit` (C3); `StateMachineKit` (C1b) turned out not to be
+extractable at all. Every verdict is written up beside its row.
 
-**Recommended next:** Tier C, where `C1` splits into two genuinely different
-systems worth separating — Astracide's enemy behaviour-state base (~600 lines
-under 45 concrete boss states) and sundering's *bot player* (`AiBrain`,
-`BotCombatPolicy`, `BotSkillTuning`, `AimDriftModel`), which is the more reusable
-of the two since human-like bots with tunable skill are hard and already solved.
+**What the eight waves taught, in order of how much it cost to learn:**
 
-Then the two GDScript hand-ports in `CATALOG.md` (weather/day-night, WFC GridMap),
-which are a different kind of job from extracting C#.
+1. **The coupling counts in this file undercounted almost every row.** A name grep
+   found one host type where the standalone build found nine. The build is the
+   detector of record; treat every "coupling to cut" cell as a starting point.
+2. **Check what a base class extends before costing it.** C1b's "600 lines of
+   extractable base" was a third-party addon. One `extends` line, unread, produced
+   a whole wrong recommendation.
+3. **Volume is not cost — vocabulary is.** `ProcGenItemKit` came from 4,264 lines
+   and is under 400. `EncounterKit` came from 6,687 and is about 450. Both times
+   the bulk was game-specific enums and tables. Budget by how much is vocabulary.
+4. **The cheapest rows are visible from the import list.** `BotSkillKit` moved
+   across with only the namespace changed, because five of its ten source files
+   had no `using` statements. Grep for that before estimating anything.
+5. **Generalising changes behaviour, so assert the old behaviour.** Turning three
+   hardcoded branches into a table silently introduced compounding in `StatusKit`;
+   the demo now asserts it does not.
+6. **Sometimes the seam is "do not extract that half".** `DamageBusKit`'s routing
+   could not move and did not need to; separating the decision from the lookup
+   left something smaller and fully testable.
+7. **Porting finds bugs.** Both GDScript ports shipped with a real one — weights
+   below 1.0 silently impossible in the WFC picker, and a weather roll that
+   re-rolled every frame when it drew the current weather.
+
+**What is left is not extraction.** The three hardcoded secrets in Astracide
+(`RunPersistence.cs:8`, `StatTracker.cs:14`, `BugReportService.cs:13-14`) want
+rotating — the run-save key in particular, since every existing save is encrypted
+with a key that is in the repository. That is recorded in
+`docs/superpowers/OPEN-ITEMS.md` and is the host project's job, not this
+library's.

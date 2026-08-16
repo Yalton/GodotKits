@@ -172,6 +172,23 @@ human reliably performs.
   uses tabs, the newer `InputDeviceTracker.cs` uses four spaces. The library
   has no formatter and no stated convention.
 
+## Extraction is finished
+
+Both catalogs are closed. `CATALOG.md`: 20 of 35 rows done, including both
+GDScript hand-ports. `CATALOG-GAMEPLAY.md`: 14 of 17 done, three declined with
+reasons, one (`StateMachineKit`) found not to be extractable — its "base class"
+turned out to extend a third-party addon (`GodotParadiseFSM` by BananaHolograma,
+vendored with no LICENSE), and the thirteen lines on top of it were the only part
+that was actually the project's own.
+
+Thirty-four modules, 905 assertions, coupling clean, single-assembly build clean.
+
+What remains is not extraction work:
+
+- **The three hardcoded secrets in Astracide** — see the host-project section
+  below. The run-save key is the urgent one.
+- **D-3**, the `Log.cs` shape variance, which you chose to leave.
+
 ## Notes for whoever writes the next extraction plan
 
 - **The catalog's "Coupling to cut" cells are a planning aid, not an exhaustive

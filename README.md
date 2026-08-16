@@ -120,8 +120,10 @@ build clean.
   the rest are the backlog.
 - **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
   because it subtracts cost and every large system therefore lost to every small
-  one. Seventeen candidates tiered by seam cleanliness instead. Fourteen are done: all of
-  Tier A, all but one of Tier B, and three of Tier C.
+  one. Seventeen candidates tiered by seam cleanliness instead. **Closed** —
+  fourteen extracted, three declined with reasons, one found not to be
+  extractable (its "base class" was a third-party addon). The bottom of that file
+  records what eight waves of extraction taught.
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever
