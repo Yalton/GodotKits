@@ -163,6 +163,41 @@ those are round-state reads they become a small injected context interface.
 
 ---
 
+# Tier B — three extracted (Wave 4), five remaining
+
+`DamageBusKit` (B1), `InteractKit` (B5) and `ProcGenItemKit` (B2) shipped — 112
+assertions between them.
+
+**What Tier B taught, beyond Tier A's lessons:**
+
+- **Sometimes the seam is "don't extract that half".** B1's estimate was that
+  `BaseEnemy` needed an interface. The real answer: the *routing* — finding a
+  hurtbox, walking a bone hierarchy, deciding what is the player — cannot be
+  extracted and does not need to be. Separating the decision from the lookup left
+  a policy layer that is smaller, fully testable, and the part worth reusing. Try
+  that split before designing an interface.
+- **Reading three implementations together beat reading the best one.** No single
+  interaction implementation had all of identity coercion, fail-closed reach,
+  rate limiting and session-state gating. The gate's check order came from the
+  union, and its ordering rationale (identity first, so a spoof is not masked by
+  a distance failure) came from comparing them.
+- **The Cost 5 estimate was right about difficulty and wrong about volume.**
+  `ProcGenItemKit` came from 4,264 lines; the portable mechanism is under 400.
+  Almost all of the rest was vocabulary — twelve game-specific enums and twelve
+  `.tres` value tables. Budget Tier B rows by *how much is vocabulary*, not lines.
+
+The original assessments follow, unchanged.
+
+## Tier B, as shipped
+
+| Module | From | Assertions |
+|---|---|---|
+| `DamageBusKit` | Astracide `Autoload/DamageBus.cs` | 43 |
+| `InteractKit` | TerryLingers + BrutalArena + Astracide | 40 |
+| `ProcGenItemKit` | Astracide `ModuleGeneration/` | 29 |
+
+---
+
 # Tier B — high value, needs a seam designed
 
 Bigger, and each needs one interface invented to break its hold on a host
@@ -410,9 +445,15 @@ own.
 cost and what they taught. The library now has its first real gameplay
 vocabulary: damage, status, loot, perks.
 
-**Recommended next:** `DamageBusKit` (B1). It is small, it pairs directly with
-the `DamageKit` already shipped — BrutalArena has the resolution maths,
-Astracide has the routing and eventing — and its one blocker (`BaseEnemy`) is
-the same `IDamageTarget` seam `DamageKit` already proved out. That makes it the
-cheapest way to test whether Tier B's seams behave like Tier A's before
-committing to `ProcGenItemKit` at Cost 5.
+**Wave 4 took B1, B5 and B2** — the three systems named in the original request:
+damage buses, interaction systems, upgrade systems.
+
+**Remaining in Tier B:** `AbilityKit` (B3), `StatKit` (B4), `EncounterKit` (B6),
+`RunSaveKit` (B7) and `ShopKit` (B8).
+
+**Recommended next:** `StatKit` (B4), then `AbilityKit` (B3). B4 is small and
+its stat-folding is a dependency of the ability system's cost and cooldown
+scaling, so doing it first means B3 has somewhere to put those. Leave
+`EncounterKit` (B6) until last of the interesting ones — `GameManager×102` is
+the highest coupling count in this file and, on Wave 4's evidence, the estimate
+is more likely low than high.

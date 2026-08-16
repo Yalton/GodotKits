@@ -64,3 +64,12 @@
 [submodule "PerkKit"]
 	path = PerkKit
 	url = git@repo.billbert.co:yalt/PerkKit.git
+[submodule "DamageBusKit"]
+	path = DamageBusKit
+	url = git@repo.billbert.co:yalt/DamageBusKit.git
+[submodule "InteractKit"]
+	path = InteractKit
+	url = git@repo.billbert.co:yalt/InteractKit.git
+[submodule "ProcGenItemKit"]
+	path = ProcGenItemKit
+	url = git@repo.billbert.co:yalt/ProcGenItemKit.git

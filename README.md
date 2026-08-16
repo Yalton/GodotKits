@@ -1,7 +1,7 @@
 # GodotKits
 
 A library of portable systems for Godot 4 / C#, extracted from shipped game
-projects. Twenty-two modules, each its own repository, each installable into a
+projects. Twenty-five modules, each its own repository, each installable into a
 project by copying one folder.
 
 Every module follows the same contract:
@@ -14,7 +14,7 @@ Every module follows the same contract:
   and `using <Name>Kit;` always line up.
 - **No hardcoded `res://` or `user://` paths.**
 - **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
-  consumer can retarget the module's output by editing one small file. Eight
+  consumer can retarget the module's output by editing one small file. Eleven
   modules log nothing and ship no shim; each says so in its README.
 - **A README** with purpose, file table, setup, API and porting caveats —
   including what was deliberately left behind or changed during extraction.
@@ -28,15 +28,18 @@ Every module follows the same contract:
 | [ConnQualityKit](https://repo.billbert.co/yalt/ConnQualityKit) | Connection quality monitor — ping, jitter, packet loss |
 | [CrashKit](https://repo.billbert.co/yalt/CrashKit) | Crash handler, freeze watchdog and crash reports |
 | [CursorKit](https://repo.billbert.co/yalt/CursorKit) | Cursor / input-mode ownership stack |
+| [DamageBusKit](https://repo.billbert.co/yalt/DamageBusKit) | Damage routing policy — stepped armor penetration, durability, i-frame bypass |
 | [DamageKit](https://repo.billbert.co/yalt/DamageKit) | Part-based damage resolution — part graphs, dismemberment, poise, impact damage |
 | [DebugLogKit](https://repo.billbert.co/yalt/DebugLogKit) | Per-module debug logging with editor toggles |
 | [DevConsoleKit](https://repo.billbert.co/yalt/DevConsoleKit) | In-game developer console with a command registry |
 | [InputRemapKit](https://repo.billbert.co/yalt/InputRemapKit) | Input remapping and keyboard/gamepad device tracking |
+| [InteractKit](https://repo.billbert.co/yalt/InteractKit) | Host-validated world interaction — reach and identity gating, hold-to-interact |
 | [LootKit](https://repo.billbert.co/yalt/LootKit) | Weighted drop tables — proportional and inverse-cost selection, inventory-cap rules |
 | [NetClockKit](https://repo.billbert.co/yalt/NetClockKit) | NTP-style synchronized network clock, ticks and timers |
 | [PerfKit](https://repo.billbert.co/yalt/PerfKit) | Frame-time and performance telemetry |
 | [PerkKit](https://repo.billbert.co/yalt/PerkKit) | Reactive perk decision policies — proc gating, fractional accrual, on-kill rewards |
 | [PoolKit](https://repo.billbert.co/yalt/PoolKit) | Object pooling |
+| [ProcGenItemKit](https://repo.billbert.co/yalt/ProcGenItemKit) | Procedural affix generation — trigger+condition+action rolling, naming, fusion |
 | [RegistryKit](https://repo.billbert.co/yalt/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
 | [RngKit](https://repo.billbert.co/yalt/RngKit) | Deterministic, seedable RNG streams |
 | [RpcGuardKit](https://repo.billbert.co/yalt/RpcGuardKit) | Server-authoritative RPC guards and rate limiting |
@@ -92,11 +95,11 @@ tools/verify-library.sh
 
 Three checks, in increasing order of what they prove: every demo's smoke
 gate exits 0; no module's C# references another module's namespace; and all
-twenty-two modules compile together against Godot and System alone, which is
+twenty-five modules compile together against Godot and System alone, which is
 what proves nothing reaches back into a host project. The script discovers
 modules itself, so a new one needs no edit here.
 
-Current: **354 assertions across 22 modules**, coupling clean, single-assembly
+Current: **466 assertions across 25 modules**, coupling clean, single-assembly
 build clean.
 
 ## Also here
@@ -107,9 +110,9 @@ build clean.
   Eighteen are done; the rest are the backlog.
 - **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
   because it subtracts cost and every large system therefore lost to every small
-  one. Seventeen candidates tiered by seam cleanliness instead. Four are done
-  (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`); the rest is where the
-  interesting work is.
+  one. Seventeen candidates tiered by seam cleanliness instead. Seven are done —
+  all of Tier A (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`) plus
+  `DamageBusKit`, `InteractKit` and `ProcGenItemKit` from Tier B.
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever
