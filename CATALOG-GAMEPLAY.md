@@ -163,10 +163,19 @@ those are round-state reads they become a small injected context interface.
 
 ---
 
-# Tier B — five extracted, three remaining
+# Tier B — seven extracted, one remaining
 
 `DamageBusKit` (B1), `InteractKit` (B5) and `ProcGenItemKit` (B2) shipped in Wave
-4; `StatKit` (B4) and `AbilityKit` (B3) in Wave 5. 201 assertions between them.
+4; `StatKit` (B4) and `AbilityKit` (B3) in Wave 5; `RunSaveKit` (B7) and
+`EncounterKit` (B6) in Wave 6. 294 assertions between them.
+
+**`EncounterKit` is the biggest reduction in the library and confirms the warning
+attached to it:** 6,687 source lines yielded roughly 450. The two largest files —
+`WaveManager` and `SpawnManager`, 4,109 lines together — are not extractable at
+all, being the wave state machine and the spawner. What came out is the
+interesting part: the budget curve, the pressure shape, the diversity rule and the
+heat model. The `GameManager×102` estimate was not wrong so much as beside the
+point.
 
 **What Tier B taught, beyond Tier A's lessons:**
 
@@ -197,6 +206,8 @@ The original assessments follow, unchanged.
 | `ProcGenItemKit` | Astracide `ModuleGeneration/` | 29 |
 | `StatKit` | Astracide `Components/StatManager/` | 35 |
 | `AbilityKit` | Astracide `Subsystems/AbilitySystem/` | 54 |
+| `RunSaveKit` | Astracide `Autoload/RunPersistence/` | 32 |
+| `EncounterKit` | Astracide `.../WaveManagement/` | 61 |
 
 ---
 
@@ -450,17 +461,16 @@ vocabulary: damage, status, loot, perks.
 **Wave 4 took B1, B5 and B2** — the three systems named in the original request:
 damage buses, interaction systems, upgrade systems.
 
-**Remaining in Tier B:** `EncounterKit` (B6), `RunSaveKit` (B7), `ShopKit` (B8).
+**Remaining in Tier B:** `ShopKit` (B8) only — called the weakest row when this
+file was written, and nothing since has argued otherwise. Three unrelated
+economies (a run shop, a live auction, a pure simulation) with little shared
+shape. Skipping it is defensible.
 
-**Recommended next:** `RunSaveKit` (B7) — but read its warning first: the source
-sits beside a hardcoded `ENCRYPTION_KEY` in `StatTracker.cs:14` that must not
-travel, and rotating it is a separate job.
+**Recommended next:** Tier C, where `C1` splits into two genuinely different
+systems worth separating — Astracide's enemy behaviour-state base (~600 lines
+under 45 concrete boss states) and sundering's *bot player* (`AiBrain`,
+`BotCombatPolicy`, `BotSkillTuning`, `AimDriftModel`), which is the more reusable
+of the two since human-like bots with tunable skill are hard and already solved.
 
-`EncounterKit` (B6) is the last genuinely interesting row and the most expensive:
-`GameManager×102` is the highest coupling count in this file, and on Waves 4 and 5
-the estimates ran low every time. `ShopKit` (B8) was called the weakest Tier B row
-when it was written and nothing since has argued otherwise — three unrelated
-economies with little shared shape.
-
-After Tier B, the remaining work is Tier C plus the two GDScript hand-ports in
-`CATALOG.md` (weather/day-night, WFC GridMap), which are a different kind of job.
+Then the two GDScript hand-ports in `CATALOG.md` (weather/day-night, WFC GridMap),
+which are a different kind of job from extracting C#.

@@ -1,7 +1,7 @@
 # GodotKits
 
 A library of portable systems for Godot 4 / C#, extracted from shipped game
-projects. Twenty-seven modules, each its own repository, each installable into a
+projects. Twenty-nine modules, each its own repository, each installable into a
 project by copying one folder.
 
 Every module follows the same contract:
@@ -14,7 +14,7 @@ Every module follows the same contract:
   and `using <Name>Kit;` always line up.
 - **No hardcoded `res://` or `user://` paths.**
 - **Its own `Log.cs` shim** routing through `GD.Print`/`GD.PushWarning`, so a
-  consumer can retarget the module's output by editing one small file. Thirteen
+  consumer can retarget the module's output by editing one small file. Fourteen
   modules log nothing and ship no shim; each says so in its README.
 - **A README** with purpose, file table, setup, API and porting caveats —
   including what was deliberately left behind or changed during extraction.
@@ -33,6 +33,7 @@ Every module follows the same contract:
 | [DamageKit](https://repo.billbert.co/yalt/DamageKit) | Part-based damage resolution — part graphs, dismemberment, poise, impact damage |
 | [DebugLogKit](https://repo.billbert.co/yalt/DebugLogKit) | Per-module debug logging with editor toggles |
 | [DevConsoleKit](https://repo.billbert.co/yalt/DevConsoleKit) | In-game developer console with a command registry |
+| [EncounterKit](https://repo.billbert.co/yalt/EncounterKit) | Adaptive encounter director — points budgets, pressure curves, diversity, heat |
 | [InputRemapKit](https://repo.billbert.co/yalt/InputRemapKit) | Input remapping and keyboard/gamepad device tracking |
 | [InteractKit](https://repo.billbert.co/yalt/InteractKit) | Host-validated world interaction — reach and identity gating, hold-to-interact |
 | [LootKit](https://repo.billbert.co/yalt/LootKit) | Weighted drop tables — proportional and inverse-cost selection, inventory-cap rules |
@@ -44,6 +45,7 @@ Every module follows the same contract:
 | [RegistryKit](https://repo.billbert.co/yalt/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
 | [RngKit](https://repo.billbert.co/yalt/RngKit) | Deterministic, seedable RNG streams |
 | [RpcGuardKit](https://repo.billbert.co/yalt/RpcGuardKit) | Server-authoritative RPC guards and rate limiting |
+| [RunSaveKit](https://repo.billbert.co/yalt/RunSaveKit) | Versioned save slots — atomic writes, optional encryption, migration, recovery |
 | [ScreenshotKit](https://repo.billbert.co/yalt/ScreenshotKit) | Screenshot capture |
 | [SettingsKit](https://repo.billbert.co/yalt/SettingsKit) | Persisted game settings with change signals |
 | [SmokeKit](https://repo.billbert.co/yalt/SmokeKit) | Headless smoke-test harness |
@@ -97,11 +99,11 @@ tools/verify-library.sh
 
 Three checks, in increasing order of what they prove: every demo's smoke
 gate exits 0; no module's C# references another module's namespace; and all
-twenty-seven modules compile together against Godot and System alone, which is
+twenty-nine modules compile together against Godot and System alone, which is
 what proves nothing reaches back into a host project. The script discovers
 modules itself, so a new one needs no edit here.
 
-Current: **555 assertions across 27 modules**, coupling clean, single-assembly
+Current: **648 assertions across 29 modules**, coupling clean, single-assembly
 build clean.
 
 ## Also here
@@ -112,9 +114,10 @@ build clean.
   Eighteen are done; the rest are the backlog.
 - **`CATALOG-GAMEPLAY.md`** — the gameplay systems that formula under-weighted,
   because it subtracts cost and every large system therefore lost to every small
-  one. Seventeen candidates tiered by seam cleanliness instead. Nine are done — all of
-  Tier A (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`) plus `DamageBusKit`,
-  `InteractKit`, `ProcGenItemKit`, `StatKit` and `AbilityKit` from Tier B.
+  one. Seventeen candidates tiered by seam cleanliness instead. Eleven are done: all of
+  Tier A (`DamageKit`, `StatusKit`, `LootKit`, `PerkKit`) and all but one of
+  Tier B (`DamageBusKit`, `InteractKit`, `ProcGenItemKit`, `StatKit`,
+  `AbilityKit`, `RunSaveKit`, `EncounterKit`).
 - **`docs/superpowers/specs/`** — the design spec the library is built to.
 - **`docs/superpowers/OPEN-ITEMS.md`** — standing decisions, deliberate
   characteristics that look like defects but are not, and notes for whoever

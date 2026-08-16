@@ -46,6 +46,27 @@ a Variant type. The typed event still carries the `ulong`.
 Six assertions were added across the three demos asserting `HasSignal` for
 each, so a future revert to a plain C# event fails the gate.
 
+### D-1 — the modules live on Gitea. **Done.**
+
+Every module has a repository at `repo.billbert.co/yalt/<Name>Kit`, private on a
+sign-in-gated instance, plus an umbrella at `yalt/GodotKits` that tracks them all
+as submodules. `git clone --recurse-submodules` gives a working library — verified
+by cloning fresh and running the full check against it.
+
+No repository was renamed. The five Wave 0 modules whose GitHub repos carry old
+names (`DebugLogger`, `DevConsolePlugin`, `InputRemapManager`, `SettingsManager`,
+`TransitionManager`) keep those repos untouched; their Gitea repo is `origin` and
+the GitHub URL is preserved under a remote named `github`. Nothing has ever been
+pushed to GitHub.
+
+Branches were normalised to `main` across every module.
+
+**Still outstanding from D-1's original purpose:** the `## Shipping as a submodule`
+section that every README wanted. The URLs exist now, so it is unblocked, but only
+the newer modules' READMEs document installation. The five Wave 0 ones still carry
+*wrong* instructions — three hardcode the stale GitHub remote, two tell you to
+`git init` a repo that already exists.
+
 ### D-4 — `NetClockKit`'s scheduler runs on local time in single-player. **Done.**
 
 `NetworkClock` now distinguishes two states that `HasRealPeer()` alone could
@@ -70,27 +91,7 @@ Three assertions cover it in `NetClockKit.demo`.
 
 ---
 
-## Two decisions still yours
-
-### D-1. Where do the eighteen repos live?
-
-**State:** Wave 0's five (`InputRemapKit`, `SettingsKit`, `TransitionKit`,
-`DevConsoleKit`, `DebugLogKit`) each have a GitHub remote under their **old**
-name — `Yalton/InputRemapManager.git`, `Yalton/SettingsManager.git`,
-`Yalton/TransitionManager.git`, `Yalton/DevConsolePlugin.git`,
-`Yalton/DebugLogger.git`. The other thirteen have **no remote at all**.
-Nothing has ever been pushed. The meta-repo has no remote either.
-
-**Why it blocks other things:** every module's README wants a
-`## Shipping as a submodule` section, and none can be written correctly yet.
-Wave 0's five currently split two ways — three hardcode the stale old-name
-remote (accurate but confusing), two carry a `git init … git push -u origin
-main` block that tells the reader to create a repo that already exists. The
-thirteen newer ones have no such section because there is no URL to document.
-
-**This is the one I would take first.** It unblocks eighteen READMEs in a
-single pass and is the only thing standing between the library and being
-shareable at all.
+## One decision still yours
 
 ### D-3. `Log.cs` has three shapes plus deliberate absence
 
@@ -193,10 +194,15 @@ human reliably performs.
 
 ## Host-project items — never this library's to fix
 
-- **Hardcoded secrets in Astracide.** `BugReportService.cs:13-14` declares
-  `DEFAULT_ENDPOINT_URL` and `DEFAULT_BEARER_TOKEN` as `const string`;
+- **Hardcoded secrets in Astracide — three locations, not two.**
+  `BugReportService.cs:13-14` declares `DEFAULT_ENDPOINT_URL` and
+  `DEFAULT_BEARER_TOKEN` as `const string`;
   `Autoload/StatTracker/StatTracker.cs:14` declares `ENCRYPTION_KEY` the same
-  way. Values were deliberately never reproduced in any artifact of this work.
+  way; and **`Autoload/RunPersistence/RunPersistence.cs:8` declares another
+  `ENCRYPTION_KEY`** — found while extracting `RunSaveKit`, and not previously
+  recorded here. That third one is the key every existing run-save file is
+  encrypted with, so anyone with the repository can read any player's save.
+  Values were deliberately never reproduced in any artifact of this work.
   Astracide's remote is `git@repo.billbert.co:yalt/Astracide.git` — your own
   Forgejo, not public GitHub, which contains the exposure. Rotating them is a
   separate task.

@@ -79,3 +79,9 @@
 [submodule "AbilityKit"]
 	path = AbilityKit
 	url = git@repo.billbert.co:yalt/AbilityKit.git
+[submodule "RunSaveKit"]
+	path = RunSaveKit
+	url = git@repo.billbert.co:yalt/RunSaveKit.git
+[submodule "EncounterKit"]
+	path = EncounterKit
+	url = git@repo.billbert.co:yalt/EncounterKit.git
