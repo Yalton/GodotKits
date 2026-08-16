@@ -48,6 +48,29 @@ public partial class DemoHarness : Node
                 && r.PhysicalKeycode == Key.Space);
         }
 
+        var tracker = InputDeviceTracker.Instance;
+
+        Check("device tracker autoload resolves", tracker != null);
+        if (tracker != null)
+        {
+            Check("defaults to keyboard/mouse",
+                tracker.ActiveDevice == ActiveInputDevice.KeyboardMouse);
+
+            bool sawDeviceChange = false;
+            tracker.DeviceChanged += _ => sawDeviceChange = true;
+
+            var pad = new InputEventJoypadButton { ButtonIndex = JoyButton.A, Pressed = true };
+            Input.ParseInputEvent(pad);
+            // ParseInputEvent buffers the event for the engine's normal per-frame input
+            // flush; since this check runs synchronously inside _Ready, force immediate
+            // delivery so the _Input callback fires before we assert on its effect.
+            Input.FlushBufferedEvents();
+
+            Check("a gamepad event switches the active device",
+                tracker.ActiveDevice == ActiveInputDevice.Gamepad);
+            Check("switching devices emits DeviceChanged", sawDeviceChange);
+        }
+
         GD.Print($"SMOKE-SUMMARY: {_passed}/{_total}");
 
         if (OS.GetCmdlineUserArgs().Contains("--smoke"))

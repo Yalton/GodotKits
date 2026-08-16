@@ -7,6 +7,7 @@ config/features=PackedStringArray("4.6", "C#", "Forward Plus")
 
 [autoload]
 InputRemapManager="*res://addons/InputRemapKit/InputRemapManager.cs"
+InputDeviceTracker="*res://addons/InputRemapKit/InputDeviceTracker.cs"
 
 [dotnet]
 project/assembly_name="InputRemapKit.demo"
