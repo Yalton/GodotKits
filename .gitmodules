@@ -85,3 +85,6 @@
 [submodule "EncounterKit"]
 	path = EncounterKit
 	url = git@repo.billbert.co:yalt/EncounterKit.git
+[submodule "BotSkillKit"]
+	path = BotSkillKit
+	url = git@repo.billbert.co:yalt/BotSkillKit.git

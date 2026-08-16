@@ -375,7 +375,21 @@ shape — or, honestly, the weakest Tier B row and fine to skip.
 
 # Tier C — real, but harder to justify
 
-### C1. AI behaviour-state framework — `StateMachineKit`
+### C1a. Tunable bot competence — `BotSkillKit` ✅ EXTRACTED (Wave 7)
+
+Shipped from `sundering/Scripts/Gameplay/Ai/` — 48 assertions. The prediction that
+this was the more reusable half of C1 held, and the extraction cost was close to
+zero: **five of the ten source files had no `using` statements at all** and moved
+across with only the namespace changed. No renames, no signature changes.
+
+The lesson for the rest of Tier C: the cheapest rows are the ones whose author
+already separated decisions from the engine, and that is visible from the import
+list alone. Grep for files with no `using` before estimating anything.
+
+`AiBrain` (1,276 lines), `ManeuverExecutor`, `BotShopPlanner`, `BotPerfReporter`
+and `BotNameGenerator` stayed behind.
+
+### C1b. AI behaviour-state framework — `StateMachineKit`
 
 `Astracide/Scripts/AI/BehaviorStates/` is 7,534 lines across 48 files, but
 that is 45 concrete boss/enemy states over a small base: `EnemyState` plus
