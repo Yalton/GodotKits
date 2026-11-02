@@ -23,47 +23,47 @@ Every module follows the same contract:
 
 | Module | What it does |
 |--------|--------------|
-| [AbilityKit](https://repo.billbert.co/yalt/AbilityKit) | Slot-based ability state — cooldowns, cast gating, charge-up, continuous streams |
-| [BotSkillKit](https://repo.billbert.co/yalt/BotSkillKit) | Tunable AI opponent competence — six skill axes, aim drift, trigger discipline |
-| [BuildIdKit](https://repo.billbert.co/yalt/BuildIdKit) | Build identity, protocol handshake and build overlay |
-| [ChatKit](https://repo.billbert.co/yalt/ChatKit) | Networked text chat with rate limiting and input suppression |
-| [ConnQualityKit](https://repo.billbert.co/yalt/ConnQualityKit) | Connection quality monitor — ping, jitter, packet loss |
-| [CrashKit](https://repo.billbert.co/yalt/CrashKit) | Crash handler, freeze watchdog and crash reports |
-| [CursorKit](https://repo.billbert.co/yalt/CursorKit) | Cursor / input-mode ownership stack |
-| [DamageBusKit](https://repo.billbert.co/yalt/DamageBusKit) | Damage routing policy — stepped armor penetration, durability, i-frame bypass |
-| [DamageKit](https://repo.billbert.co/yalt/DamageKit) | Part-based damage resolution — part graphs, dismemberment, poise, impact damage |
-| [DebugLogKit](https://repo.billbert.co/yalt/DebugLogKit) | Per-module debug logging with editor toggles |
-| [DevConsoleKit](https://repo.billbert.co/yalt/DevConsoleKit) | In-game developer console with a command registry |
-| [EncounterKit](https://repo.billbert.co/yalt/EncounterKit) | Adaptive encounter director — points budgets, pressure curves, diversity, heat |
-| [InputRemapKit](https://repo.billbert.co/yalt/InputRemapKit) | Input remapping and keyboard/gamepad device tracking |
-| [InteractKit](https://repo.billbert.co/yalt/InteractKit) | Host-validated world interaction — reach and identity gating, hold-to-interact |
-| [LootKit](https://repo.billbert.co/yalt/LootKit) | Weighted drop tables — proportional and inverse-cost selection, inventory-cap rules |
-| [NetClockKit](https://repo.billbert.co/yalt/NetClockKit) | NTP-style synchronized network clock, ticks and timers |
-| [PerfKit](https://repo.billbert.co/yalt/PerfKit) | Frame-time and performance telemetry |
-| [PerkKit](https://repo.billbert.co/yalt/PerkKit) | Reactive perk decision policies — proc gating, fractional accrual, on-kill rewards |
-| [PhysPropKit](https://repo.billbert.co/yalt/PhysPropKit) | Host-authoritative physics props — snapshot interpolation, carry spring, hold registry |
-| [PoolKit](https://repo.billbert.co/yalt/PoolKit) | Object pooling |
-| [ProcGenItemKit](https://repo.billbert.co/yalt/ProcGenItemKit) | Procedural affix generation — trigger+condition+action rolling, naming, fusion |
-| [RegistryKit](https://repo.billbert.co/yalt/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
-| [RngKit](https://repo.billbert.co/yalt/RngKit) | Deterministic, seedable RNG streams |
-| [RpcGuardKit](https://repo.billbert.co/yalt/RpcGuardKit) | Server-authoritative RPC guards and rate limiting |
-| [RunSaveKit](https://repo.billbert.co/yalt/RunSaveKit) | Versioned save slots — atomic writes, optional encryption, migration, recovery |
-| [ScreenshotKit](https://repo.billbert.co/yalt/ScreenshotKit) | Screenshot capture |
-| [SettingsKit](https://repo.billbert.co/yalt/SettingsKit) | Persisted game settings with change signals |
-| [SmokeKit](https://repo.billbert.co/yalt/SmokeKit) | Headless smoke-test harness |
-| [SolvabilityKit](https://repo.billbert.co/yalt/SolvabilityKit) | Generate-validate-retry — pluggable solvability rules, diagnosable failures |
-| [StatKit](https://repo.billbert.co/yalt/StatKit) | Stat modifiers — flat and percentage folding, timed expiry, removal by source |
-| [StatusKit](https://repo.billbert.co/yalt/StatusKit) | Element-vs-element status interaction — cancellation, amplification, cooldown lanes |
-| [TransitionKit](https://repo.billbert.co/yalt/TransitionKit) | Scene transition manager |
-| [WeatherKit](https://repo.billbert.co/yalt/WeatherKit) | Weather rotation and day/night cycle — fraction-based sun model, blended skies |
-| [WfcKit](https://repo.billbert.co/yalt/WfcKit) | Wave-function-collapse level generation — editor workflow, learned adjacency rules |
+| [AbilityKit](https://repo.billbert.co/artifactory/AbilityKit) | Slot-based ability state — cooldowns, cast gating, charge-up, continuous streams |
+| [BotSkillKit](https://repo.billbert.co/artifactory/BotSkillKit) | Tunable AI opponent competence — six skill axes, aim drift, trigger discipline |
+| [BuildIdKit](https://repo.billbert.co/artifactory/BuildIdKit) | Build identity, protocol handshake and build overlay |
+| [ChatKit](https://repo.billbert.co/artifactory/ChatKit) | Networked text chat with rate limiting and input suppression |
+| [ConnQualityKit](https://repo.billbert.co/artifactory/ConnQualityKit) | Connection quality monitor — ping, jitter, packet loss |
+| [CrashKit](https://repo.billbert.co/artifactory/CrashKit) | Crash handler, freeze watchdog and crash reports |
+| [CursorKit](https://repo.billbert.co/artifactory/CursorKit) | Cursor / input-mode ownership stack |
+| [DamageBusKit](https://repo.billbert.co/artifactory/DamageBusKit) | Damage routing policy — stepped armor penetration, durability, i-frame bypass |
+| [DamageKit](https://repo.billbert.co/artifactory/DamageKit) | Part-based damage resolution — part graphs, dismemberment, poise, impact damage |
+| [DebugLogKit](https://repo.billbert.co/artifactory/DebugLogKit) | Per-module debug logging with editor toggles |
+| [DevConsoleKit](https://repo.billbert.co/artifactory/DevConsoleKit) | In-game developer console with a command registry |
+| [EncounterKit](https://repo.billbert.co/artifactory/EncounterKit) | Adaptive encounter director — points budgets, pressure curves, diversity, heat |
+| [InputRemapKit](https://repo.billbert.co/artifactory/InputRemapKit) | Input remapping and keyboard/gamepad device tracking |
+| [InteractKit](https://repo.billbert.co/artifactory/InteractKit) | Host-validated world interaction — reach and identity gating, hold-to-interact |
+| [LootKit](https://repo.billbert.co/artifactory/LootKit) | Weighted drop tables — proportional and inverse-cost selection, inventory-cap rules |
+| [NetClockKit](https://repo.billbert.co/artifactory/NetClockKit) | NTP-style synchronized network clock, ticks and timers |
+| [PerfKit](https://repo.billbert.co/artifactory/PerfKit) | Frame-time and performance telemetry |
+| [PerkKit](https://repo.billbert.co/artifactory/PerkKit) | Reactive perk decision policies — proc gating, fractional accrual, on-kill rewards |
+| [PhysPropKit](https://repo.billbert.co/artifactory/PhysPropKit) | Host-authoritative physics props — snapshot interpolation, carry spring, hold registry |
+| [PoolKit](https://repo.billbert.co/artifactory/PoolKit) | Object pooling |
+| [ProcGenItemKit](https://repo.billbert.co/artifactory/ProcGenItemKit) | Procedural affix generation — trigger+condition+action rolling, naming, fusion |
+| [RegistryKit](https://repo.billbert.co/artifactory/RegistryKit) | Content registry mapping ids to authored `.tres` resources |
+| [RngKit](https://repo.billbert.co/artifactory/RngKit) | Deterministic, seedable RNG streams |
+| [RpcGuardKit](https://repo.billbert.co/artifactory/RpcGuardKit) | Server-authoritative RPC guards and rate limiting |
+| [RunSaveKit](https://repo.billbert.co/artifactory/RunSaveKit) | Versioned save slots — atomic writes, optional encryption, migration, recovery |
+| [ScreenshotKit](https://repo.billbert.co/artifactory/ScreenshotKit) | Screenshot capture |
+| [SettingsKit](https://repo.billbert.co/artifactory/SettingsKit) | Persisted game settings with change signals |
+| [SmokeKit](https://repo.billbert.co/artifactory/SmokeKit) | Headless smoke-test harness |
+| [SolvabilityKit](https://repo.billbert.co/artifactory/SolvabilityKit) | Generate-validate-retry — pluggable solvability rules, diagnosable failures |
+| [StatKit](https://repo.billbert.co/artifactory/StatKit) | Stat modifiers — flat and percentage folding, timed expiry, removal by source |
+| [StatusKit](https://repo.billbert.co/artifactory/StatusKit) | Element-vs-element status interaction — cancellation, amplification, cooldown lanes |
+| [TransitionKit](https://repo.billbert.co/artifactory/TransitionKit) | Scene transition manager |
+| [WeatherKit](https://repo.billbert.co/artifactory/WeatherKit) | Weather rotation and day/night cycle — fraction-based sun model, blended skies |
+| [WfcKit](https://repo.billbert.co/artifactory/WfcKit) | Wave-function-collapse level generation — editor workflow, learned adjacency rules |
 
 ## Using one module
 
 You do not need this umbrella. Each module stands alone:
 
 ```bash
-git submodule add git@repo.billbert.co:yalt/NetClockKit.git addons/NetClockKit
+git submodule add git@repo.billbert.co:artifactory/NetClockKit.git addons/NetClockKit
 ```
 
 Then follow that module's README — most register a script-first autoload in
@@ -72,7 +72,7 @@ Then follow that module's README — most register a script-first autoload in
 ## Working on the library
 
 ```bash
-git clone --recurse-submodules git@repo.billbert.co:yalt/GodotKits.git
+git clone --recurse-submodules git@repo.billbert.co:artifactory/GodotKits.git
 ```
 
 The submodules are required: each `<Name>Kit.demo/` project reaches its

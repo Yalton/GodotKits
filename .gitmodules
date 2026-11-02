@@ -1,102 +1,102 @@
 [submodule "BuildIdKit"]
 	path = BuildIdKit
-	url = git@repo.billbert.co:yalt/BuildIdKit.git
+	url = git@repo.billbert.co:artifactory/BuildIdKit.git
 [submodule "ChatKit"]
 	path = ChatKit
-	url = git@repo.billbert.co:yalt/ChatKit.git
+	url = git@repo.billbert.co:artifactory/ChatKit.git
 [submodule "ConnQualityKit"]
 	path = ConnQualityKit
-	url = git@repo.billbert.co:yalt/ConnQualityKit.git
+	url = git@repo.billbert.co:artifactory/ConnQualityKit.git
 [submodule "CrashKit"]
 	path = CrashKit
-	url = git@repo.billbert.co:yalt/CrashKit.git
+	url = git@repo.billbert.co:artifactory/CrashKit.git
 [submodule "CursorKit"]
 	path = CursorKit
-	url = git@repo.billbert.co:yalt/CursorKit.git
+	url = git@repo.billbert.co:artifactory/CursorKit.git
 [submodule "DebugLogKit"]
 	path = DebugLogKit
-	url = git@repo.billbert.co:yalt/DebugLogKit.git
+	url = git@repo.billbert.co:artifactory/DebugLogKit.git
 [submodule "DevConsoleKit"]
 	path = DevConsoleKit
-	url = git@repo.billbert.co:yalt/DevConsoleKit.git
+	url = git@repo.billbert.co:artifactory/DevConsoleKit.git
 [submodule "InputRemapKit"]
 	path = InputRemapKit
-	url = git@repo.billbert.co:yalt/InputRemapKit.git
+	url = git@repo.billbert.co:artifactory/InputRemapKit.git
 [submodule "NetClockKit"]
 	path = NetClockKit
-	url = git@repo.billbert.co:yalt/NetClockKit.git
+	url = git@repo.billbert.co:artifactory/NetClockKit.git
 [submodule "PerfKit"]
 	path = PerfKit
-	url = git@repo.billbert.co:yalt/PerfKit.git
+	url = git@repo.billbert.co:artifactory/PerfKit.git
 [submodule "PoolKit"]
 	path = PoolKit
-	url = git@repo.billbert.co:yalt/PoolKit.git
+	url = git@repo.billbert.co:artifactory/PoolKit.git
 [submodule "RegistryKit"]
 	path = RegistryKit
-	url = git@repo.billbert.co:yalt/RegistryKit.git
+	url = git@repo.billbert.co:artifactory/RegistryKit.git
 [submodule "RngKit"]
 	path = RngKit
-	url = git@repo.billbert.co:yalt/RngKit.git
+	url = git@repo.billbert.co:artifactory/RngKit.git
 [submodule "RpcGuardKit"]
 	path = RpcGuardKit
-	url = git@repo.billbert.co:yalt/RpcGuardKit.git
+	url = git@repo.billbert.co:artifactory/RpcGuardKit.git
 [submodule "ScreenshotKit"]
 	path = ScreenshotKit
-	url = git@repo.billbert.co:yalt/ScreenshotKit.git
+	url = git@repo.billbert.co:artifactory/ScreenshotKit.git
 [submodule "SettingsKit"]
 	path = SettingsKit
-	url = git@repo.billbert.co:yalt/SettingsKit.git
+	url = git@repo.billbert.co:artifactory/SettingsKit.git
 [submodule "SmokeKit"]
 	path = SmokeKit
-	url = git@repo.billbert.co:yalt/SmokeKit.git
+	url = git@repo.billbert.co:artifactory/SmokeKit.git
 [submodule "TransitionKit"]
 	path = TransitionKit
-	url = git@repo.billbert.co:yalt/TransitionKit.git
+	url = git@repo.billbert.co:artifactory/TransitionKit.git
 [submodule "DamageKit"]
 	path = DamageKit
-	url = git@repo.billbert.co:yalt/DamageKit.git
+	url = git@repo.billbert.co:artifactory/DamageKit.git
 [submodule "StatusKit"]
 	path = StatusKit
-	url = git@repo.billbert.co:yalt/StatusKit.git
+	url = git@repo.billbert.co:artifactory/StatusKit.git
 [submodule "LootKit"]
 	path = LootKit
-	url = git@repo.billbert.co:yalt/LootKit.git
+	url = git@repo.billbert.co:artifactory/LootKit.git
 [submodule "PerkKit"]
 	path = PerkKit
-	url = git@repo.billbert.co:yalt/PerkKit.git
+	url = git@repo.billbert.co:artifactory/PerkKit.git
 [submodule "DamageBusKit"]
 	path = DamageBusKit
-	url = git@repo.billbert.co:yalt/DamageBusKit.git
+	url = git@repo.billbert.co:artifactory/DamageBusKit.git
 [submodule "InteractKit"]
 	path = InteractKit
-	url = git@repo.billbert.co:yalt/InteractKit.git
+	url = git@repo.billbert.co:artifactory/InteractKit.git
 [submodule "ProcGenItemKit"]
 	path = ProcGenItemKit
-	url = git@repo.billbert.co:yalt/ProcGenItemKit.git
+	url = git@repo.billbert.co:artifactory/ProcGenItemKit.git
 [submodule "StatKit"]
 	path = StatKit
-	url = git@repo.billbert.co:yalt/StatKit.git
+	url = git@repo.billbert.co:artifactory/StatKit.git
 [submodule "AbilityKit"]
 	path = AbilityKit
-	url = git@repo.billbert.co:yalt/AbilityKit.git
+	url = git@repo.billbert.co:artifactory/AbilityKit.git
 [submodule "RunSaveKit"]
 	path = RunSaveKit
-	url = git@repo.billbert.co:yalt/RunSaveKit.git
+	url = git@repo.billbert.co:artifactory/RunSaveKit.git
 [submodule "EncounterKit"]
 	path = EncounterKit
-	url = git@repo.billbert.co:yalt/EncounterKit.git
+	url = git@repo.billbert.co:artifactory/EncounterKit.git
 [submodule "BotSkillKit"]
 	path = BotSkillKit
-	url = git@repo.billbert.co:yalt/BotSkillKit.git
+	url = git@repo.billbert.co:artifactory/BotSkillKit.git
 [submodule "SolvabilityKit"]
 	path = SolvabilityKit
-	url = git@repo.billbert.co:yalt/SolvabilityKit.git
+	url = git@repo.billbert.co:artifactory/SolvabilityKit.git
 [submodule "PhysPropKit"]
 	path = PhysPropKit
-	url = git@repo.billbert.co:yalt/PhysPropKit.git
+	url = git@repo.billbert.co:artifactory/PhysPropKit.git
 [submodule "WfcKit"]
 	path = WfcKit
-	url = git@repo.billbert.co:yalt/WfcKit.git
+	url = git@repo.billbert.co:artifactory/WfcKit.git
 [submodule "WeatherKit"]
 	path = WeatherKit
-	url = git@repo.billbert.co:yalt/WeatherKit.git
+	url = git@repo.billbert.co:artifactory/WeatherKit.git
