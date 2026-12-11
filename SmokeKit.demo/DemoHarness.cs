@@ -44,6 +44,8 @@ public partial class DemoHarness : Node
         Check("a passing harness reports rc=0",
             passOut.Contains("[BATCH-RESULT] PassHarness rc=0"));
         Check("a bucket of only passing harnesses exits 0", passRc == 0);
+        Check("the batch host prints \"[SmokeKit] live\" exactly once",
+            passOut.Split("[SmokeKit] live").Length == 2);
 
         var (failOut, failRc) = RunBatch("FailHarness");
         Check("a failing harness reports a non-zero rc",
